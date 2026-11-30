@@ -19,12 +19,12 @@ export default function Hero() {
     if (prefersReducedMotion || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
+      // 1. One-shot initial entrance on INNER wrappers so ScrollTrigger never records opacity: 0
       const tl = gsap.timeline({
         defaults: { ease: "power2.out" },
         delay: 1.05,
       });
 
-      // Video entrance: headline clarifies out of soft blur + settles cleanly
       tl.fromTo(
         "[data-hero-headline]",
         {
@@ -42,49 +42,67 @@ export default function Hero() {
           clearProps: "filter",
         }
       )
-        .from(
+        .fromTo(
           "[data-hero-photo]",
           {
-            y: 44,
+            y: 40,
             opacity: 0,
+          },
+          {
+            y: 0,
+            opacity: 1,
             duration: 0.7,
           },
           "-=0.45"
         )
-        .from(
+        .fromTo(
           "[data-hero-meta]",
           {
             y: 16,
             opacity: 0,
+          },
+          {
+            y: 0,
+            opacity: 1,
             stagger: 0.08,
             duration: 0.55,
           },
           "-=0.4"
         );
 
-      // Subtle scroll parallax on silhouette and display headline
-      gsap.to("[data-hero-photo]", {
-        yPercent: 10,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
+      // 2. Scroll parallax on OUTER wrappers with explicit fromTo(start -> end) & immediateRender: false
+      gsap.fromTo(
+        "[data-hero-photo-parallax]",
+        { yPercent: 0 },
+        {
+          yPercent: 10,
+          ease: "none",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        }
+      );
 
-      gsap.to("[data-hero-headline]", {
-        yPercent: -10,
-        opacity: 0.25,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "30% top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
+      gsap.fromTo(
+        "[data-hero-headline-parallax]",
+        { yPercent: 0, opacity: 1 },
+        {
+          yPercent: -10,
+          opacity: 0.35,
+          ease: "none",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "10% top",
+            end: "bottom top",
+            scrub: true,
+          },
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();
@@ -94,10 +112,13 @@ export default function Hero() {
     <section
       ref={sectionRef}
       id="hero"
-      className="relative min-h-[100dvh] bg-[#F1F0EC] text-[#111111] overflow-hidden flex flex-col justify-between pt-20 md:pt-24"
+      className="relative isolate min-h-[100dvh] bg-[#F1F0EC] text-[#111111] overflow-hidden flex flex-col justify-between pt-20 md:pt-24"
     >
-      {/* Upper Display Headline */}
-      <div className="relative z-0 max-w-[1440px] w-full mx-auto px-4 sm:px-8 md:px-12 pt-4 sm:pt-8 md:pt-10 text-center">
+      {/* Upper Display Headline: outer parallax wrapper + inner reveal target */}
+      <div
+        data-hero-headline-parallax
+        className="relative max-w-[1440px] w-full mx-auto px-4 sm:px-8 md:px-12 pt-4 sm:pt-8 md:pt-10 text-center"
+      >
         <h1
           data-hero-headline
           className="font-hero font-Anton text-[16.5vw] sm:text-[14vw] md:text-[13vw] lg:text-[12vw] leading-[0.84] tracking-[-0.02em] uppercase select-none"
@@ -107,15 +128,18 @@ export default function Hero() {
         </h1>
       </div>
 
-      {/* Backlit Silhouette Portrait anchored bottom-center, head overlapping line 2 (z-10) */}
-      <div className="pointer-events-none select-none absolute bottom-0 left-1/2 -translate-x-1/2 z-10 w-[85vw] max-w-[540px] sm:max-w-[580px] md:max-w-[620px] flex justify-center">
+      {/* Backlit Silhouette Portrait: mix-blend-multiply sits directly on the z-10 stacking node so pure white blends 100% into #F1F0EC & behind text */}
+      <div
+        data-hero-photo-parallax
+        className="pointer-events-none select-none absolute bottom-0 left-1/2 -translate-x-1/2 z-10 mix-blend-multiply w-[85vw] max-w-[540px] sm:max-w-[580px] md:max-w-[620px] flex justify-center"
+      >
         <div
           data-hero-photo
-          className="relative w-full aspect-[1024/820] mix-blend-multiply"
+          className="relative w-full aspect-[1024/820]"
           style={{
             WebkitMaskImage:
-              "linear-gradient(to bottom, black 76%, transparent 100%)",
-            maskImage: "linear-gradient(to bottom, black 76%, transparent 100%)",
+              "linear-gradient(to bottom, black 78%, transparent 100%)",
+            maskImage: "linear-gradient(to bottom, black 78%, transparent 100%)",
           }}
         >
           <Image
@@ -125,7 +149,7 @@ export default function Hero() {
             height={820}
             loading="eager"
             fetchPriority="high"
-            className="w-full h-full object-contain object-bottom grayscale contrast-125"
+            className="w-full h-full object-contain object-bottom grayscale"
             sizes="(max-width: 640px) 85vw, 620px"
           />
         </div>
