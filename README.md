@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NURIL.STUDIO
+
+Personal portfolio website of **Muhammad Nuril Huda Maulani** (`Creative Technologist & Full Stack Developer`).
+
+Built around an alternating warm off-white (`#F1F0EC`) and deep obsidian (`#0A0A0A`) monochrome visual system, choreographed scroll transitions, and a single centralized content file so updates require no component edits.
+
+## Tech Stack
+
+- **Framework:** Next.js `16.4.6` (App Router) & React `19.3.0`
+- **Styling:** Tailwind CSS `4.3.3`
+- **Typography:** Anton (display) and Inter (body) via `next/font/google`
+- **Motion & 3D:** GSAP `3.15.1` (`ScrollTrigger`), Lenis `1.3.29`, WebGL 3D curved project strip
+
+## Project Structure
+
+```text
+public/
+  my-photo.jpg          Hero portrait silhouette
+  starry-night.jpg      About section monochrome backdrop
+  og-image.jpg          Open Graph preview image
+  projects/             Project showcase screenshots
+src/
+  content.js            Centralized portfolio content and links
+  app/
+    layout.tsx          Root layout, metadata, JSON-LD, Anton & Inter fonts
+    globals.css         Design tokens, cursor, preloader, accordion styles
+    page.tsx            Root page orchestrating sections & Lenis smooth scroll
+    sitemap.ts          Dynamic sitemap route
+  components/
+    Preloader.tsx       Harmonic SVG wave ring entrance preloader
+    CustomCursor.tsx    Desktop blend-mode cursor
+    Navbar.tsx          Surface-aware sticky pill navigation & mobile drawer
+    Hero.tsx            Split display typography overlapping bottom silhouette
+    About.tsx           Starry Night backdrop with scroll-expanded spotlight card
+    Experience.tsx      Pinned horizontal parallax timeline (`WHERE I'VE BEEN`)
+    Works.tsx           Works showcase with Panoramic (WebGL) & Orbit modes
+    CurvedStripCanvas.tsx  WebGL curved cylindrical mesh renderer
+    Services.tsx        Interactive accordion service bars
+    Footer.tsx          Centered contact CTA & social links
+  hooks/
+    useLenis.ts         Lenis smooth scroll + ScrollTrigger sync
+```
+
+## Updating Content & Assets
+
+All portfolio copy, personal links, experience entries, services, and project metadata live in **`src/content.js`**:
+
+1. **Identity & Contact (`siteConfig`):** Update `brand`, `ownerName`, `email`, `github`, `instagram`, `linkedin`, `url`, or `navLinks`.
+2. **Hero (`hero`):** Replace `/public/my-photo.jpg` with your own monochrome portrait or adjust `titleLine1`, `titleLine2`, and `subtitle`.
+3. **About & Career Timeline (`about`):** Edit `role`, `tagline`, `description`, `/public/starry-night.jpg`, and entries in `timeline`.
+4. **Projects (`projects`):** Add, reorder, or edit project entries (`title`, `category`, `desc`, `image`, `link`, `tags`) and place matching images inside `/public/projects/`.
+5. **Services & Contact (`services`, `contactSection`):** Update service descriptions and footer callout copy.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000` in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verification Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-## Learn More
+## Author
 
-To learn more about Next.js, take a look at the following resources:
+**Muhammad Nuril Huda Maulani**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Email: `muhammadnuril155@gmail.com`
+- GitHub: [github.com/KangBasrengg](https://github.com/KangBasrengg)
+- LinkedIn: [linkedin.com/in/muhammad-nuril-huda-maulani-9b2102342](https://www.linkedin.com/in/muhammad-nuril-huda-maulani-9b2102342/)
+- Instagram: [instagram.com/nerf.cinnn](https://instagram.com/nerf.cinnn)
