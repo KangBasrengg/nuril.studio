@@ -156,29 +156,29 @@ export default function Hero() {
         </h1>
       </div>
 
-      {/* Portrait Photo — PNG with transparent background, no mix-blend needed */}
+      {/* Portrait Photo — PNG with transparent background, exact 981:1100 aspect ratio */}
       <div
         data-hero-photo-parallax
-        className="pointer-events-none select-none absolute bottom-0 left-1/2 -translate-x-1/2 z-10 w-[70vw] max-w-[420px] sm:max-w-[480px] md:max-w-[540px] flex justify-center"
+        className="pointer-events-none select-none absolute bottom-14 sm:bottom-0 left-1/2 -translate-x-1/2 z-10 w-[78vw] max-w-[330px] sm:w-[54vw] sm:max-w-[420px] md:max-w-[460px] lg:max-w-[490px] flex justify-center"
       >
         <div
           data-hero-photo
-          className="relative w-full"
+          className="relative w-full aspect-[981/1100]"
           style={{
             WebkitMaskImage:
-              "linear-gradient(to bottom, black 80%, transparent 100%)",
-            maskImage: "linear-gradient(to bottom, black 80%, transparent 100%)",
+              "linear-gradient(to bottom, black 78%, transparent 100%)",
+            maskImage: "linear-gradient(to bottom, black 78%, transparent 100%)",
           }}
         >
           <Image
-            src="/my-photo.png"
+            src="/hero-photo.png"
             alt={siteConfig.ownerName}
-            width={577}
-            height={873}
+            width={981}
+            height={1100}
             loading="eager"
             fetchPriority="high"
-            className="w-full h-auto object-contain object-bottom grayscale"
-            sizes="(max-width: 640px) 70vw, 540px"
+            className="w-full h-full object-contain object-bottom grayscale"
+            sizes="(max-width: 640px) 78vw, 490px"
           />
         </div>
       </div>

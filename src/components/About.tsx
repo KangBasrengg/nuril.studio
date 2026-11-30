@@ -11,10 +11,39 @@ gsap.registerPlugin(ScrollTrigger);
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const labelWords = about.sectionLabel.split(" ");
   const leftWord = labelWords[0] || about.sectionLabel;
   const rightWord = labelWords.slice(1).join(" ") || "";
+
+  // Lazy play/pause background video only when #about enters viewport (saves CPU & bandwidth)
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    const sectionEl = sectionRef.current;
+    if (!videoEl || !sectionEl) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          videoEl.play().catch(() => {
+            // Autoplay blocked by browser policy; poster remains visible
+          });
+        } else {
+          videoEl.pause();
+        }
+      },
+      { rootMargin: "300px 0px" }
+    );
+
+    observer.observe(sectionEl);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -103,11 +132,11 @@ export default function About() {
         ref={triggerRef}
         className="relative min-h-[100dvh] w-full overflow-hidden flex items-center justify-center py-16 md:py-0"
       >
-        {/* Full-bleed Monochrome Starry Night background matching video */}
+        {/* Full-bleed Monochrome Starry Night background */}
         <div className="absolute inset-0 z-0 pointer-events-none select-none">
           <Image
-            src="/about-photo.jpg"
-            alt="About background portrait"
+            src={about.backgroundImage}
+            alt={about.backgroundAlt}
             fill
             loading="lazy"
             className="object-cover grayscale contrast-125 opacity-60 md:opacity-75"
@@ -119,7 +148,7 @@ export default function About() {
           />
         </div>
 
-        {/* Desktop Split Title Overlay ("ABOUT" | "ME") flanking expanding dark box */}
+        {/* Desktop Split Title Overlay ("ABOUT" | "ME") flanking expanding box */}
         <div
           aria-hidden="true"
           className="hidden md:flex pointer-events-none select-none absolute inset-0 z-20 items-center justify-center gap-16 px-8"
@@ -140,58 +169,32 @@ export default function About() {
           )}
         </div>
 
-        {/* Expanding Central Dark Spotlight Container */}
+        {/* Expanding Central Video Container */}
         <div className="relative z-10 w-[min(92vw,1220px)] mx-auto px-2 sm:px-4">
           <div
             data-about-card
-            className="relative min-h-[540px] md:min-h-[78vh] w-full rounded-[20px] border border-white/15 bg-[#0A0A0A]/92 overflow-hidden flex flex-col justify-between p-6 sm:p-10 md:p-12 lg:p-14"
+            className="relative min-h-[540px] md:min-h-[78vh] w-full rounded-[20px] border border-white/15 bg-[#0A0A0A] overflow-hidden flex flex-col justify-between p-6 sm:p-10 md:p-12 lg:p-14"
           >
-            {/* Volumetric Spotlight Cone & Silhouette SVG (Matches video 00:05-00:07) */}
-            <svg
+            {/* Background Video inside the expanding box */}
+            <video
+              ref={videoRef}
+              width={960}
+              height={542}
+              poster="/about-video-poster.jpg"
+              preload="none"
+              muted
+              loop
+              playsInline
               aria-hidden="true"
-              viewBox="0 0 1200 700"
-              className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-80"
-              preserveAspectRatio="xMidYMid slice"
+              className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center brightness-90"
             >
-              <defs>
-                <linearGradient id="spotlight-beam" x1="0.72" y1="0" x2="0.44" y2="0.92">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.42" />
-                  <stop offset="45%" stopColor="#ffffff" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                </linearGradient>
-                <radialGradient id="spotlight-floor" cx="0.48" cy="0.52" r="0.35">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                </radialGradient>
-                <filter id="soft-blur" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="24" />
-                </filter>
-              </defs>
-              {/* Diagonal cone from upper-right */}
-              <polygon
-                points="690,0 850,0 590,620 270,560"
-                fill="url(#spotlight-beam)"
-                filter="url(#soft-blur)"
-              />
-              <ellipse cx="530" cy="400" rx="220" ry="180" fill="url(#spotlight-floor)" />
-              {/* Minimal luminous silhouette emblem suspended in light */}
-              <g
-                transform="translate(565, 290) rotate(-18)"
-                fill="#ffffff"
-                opacity="0.92"
-              >
-                <circle cx="0" cy="-34" r="14" />
-                <path d="M-12,-14 C-14,-22 14,-22 12,-14 L18,28 L6,30 L3,4 L-3,4 L-6,30 L-18,28 Z" />
-                <path d="M10,-8 L30,-22 L36,-15 L14,4 Z" />
-                <path d="M-10,-8 L-28,8 L-22,15 L-6,0 Z" />
-                <path d="M-11,26 L-15,64 L-3,64 L0,32 L5,64 L16,64 L12,26 Z" />
-              </g>
-            </svg>
+              <source src="/about-video.mp4" type="video/mp4" />
+            </video>
 
-            {/* Dark contrast gradient overlay so text always passes WCAG AA over spotlight */}
+            {/* Dark contrast gradient overlay so text always passes WCAG AA over video */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0A0A]/80 via-[#0A0A0A]/30 to-[#0A0A0A]/92"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0A0A]/80 via-[#0A0A0A]/40 to-[#0A0A0A]/92"
             />
 
             {/* Top Bar Inside Spotlight Box */}
