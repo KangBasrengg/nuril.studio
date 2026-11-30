@@ -34,13 +34,10 @@ export default function Hero() {
     const metaEls = section.querySelectorAll("[data-hero-meta]");
 
     const ctx = gsap.context(() => {
-      // 1. One-shot initial entrance on INNER wrappers
       const tl = gsap.timeline({
         defaults: { ease: "power2.out" },
         delay: 1.05,
         onComplete() {
-          // After entrance finishes, force the final state as inline styles
-          // so ScrollTrigger scrub on OUTER wrappers can never override these
           if (headlineEl) {
             gsap.set(headlineEl, {
               y: 0,
@@ -103,7 +100,6 @@ export default function Hero() {
           "-=0.4"
         );
 
-      // 2. Scroll parallax on OUTER wrappers only — these never touch inner element opacity
       gsap.fromTo(
         photoParallaxEl,
         { yPercent: 0 },
@@ -144,12 +140,12 @@ export default function Hero() {
     <section
       ref={sectionRef}
       id="hero"
-      className="relative isolate min-h-[100dvh] bg-[#F1F0EC] text-[#111111] overflow-hidden flex flex-col justify-between pt-20 md:pt-24"
+      className="relative isolate h-[100dvh] bg-[#F1F0EC] text-[#111111] overflow-hidden flex flex-col justify-between pt-20 md:pt-24"
     >
-      {/* Upper Display Headline: outer parallax wrapper + inner reveal target */}
+      {/* Upper Display Headline */}
       <div
         data-hero-headline-parallax
-        className="relative max-w-[1440px] w-full mx-auto px-4 sm:px-8 md:px-12 pt-4 sm:pt-8 md:pt-10 text-center"
+        className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-8 md:px-12 pt-4 sm:pt-8 md:pt-10 text-center"
       >
         <h1
           data-hero-headline
@@ -160,71 +156,74 @@ export default function Hero() {
         </h1>
       </div>
 
-      {/* Backlit Silhouette Portrait: mix-blend-multiply sits directly on the z-10 stacking node so pure white blends 100% into #F1F0EC & behind text */}
+      {/* Portrait Photo — PNG with transparent background, no mix-blend needed */}
       <div
         data-hero-photo-parallax
-        className="pointer-events-none select-none absolute bottom-0 left-1/2 -translate-x-1/2 z-10 mix-blend-multiply w-[85vw] max-w-[540px] sm:max-w-[580px] md:max-w-[620px] flex justify-center"
+        className="pointer-events-none select-none absolute bottom-0 left-1/2 -translate-x-1/2 z-10 w-[70vw] max-w-[420px] sm:max-w-[480px] md:max-w-[540px] flex justify-center"
       >
         <div
           data-hero-photo
-          className="relative w-full aspect-[1024/820]"
+          className="relative w-full"
           style={{
             WebkitMaskImage:
-              "linear-gradient(to bottom, black 78%, transparent 100%)",
-            maskImage: "linear-gradient(to bottom, black 78%, transparent 100%)",
+              "linear-gradient(to bottom, black 80%, transparent 100%)",
+            maskImage: "linear-gradient(to bottom, black 80%, transparent 100%)",
           }}
         >
           <Image
-            src={hero.photo}
+            src="/my-photo.png"
             alt={siteConfig.ownerName}
-            width={1024}
-            height={820}
+            width={577}
+            height={873}
             loading="eager"
             fetchPriority="high"
-            className="w-full h-full object-contain object-bottom grayscale"
-            sizes="(max-width: 640px) 85vw, 620px"
+            className="w-full h-auto object-contain object-bottom grayscale"
+            sizes="(max-width: 640px) 70vw, 540px"
           />
         </div>
       </div>
 
-      {/* Bottom Corner Metadata + Scroll Indicator matching reference video */}
-      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-5 sm:px-8 md:px-12 lg:px-16 pb-7 md:pb-10 flex items-end justify-between gap-4 mt-auto">
-        {/* Bottom Left: Owner badge + circular scroll arrow */}
-        <div data-hero-meta className="flex flex-col items-start gap-4">
-          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#525252] max-w-[160px] sm:max-w-none">
-            {siteConfig.ownerName}
-          </p>
-          <a
-            href="#about"
-            data-cursor-hover
-            aria-label={about.sectionLabel}
-            className="w-11 h-11 rounded-full border border-black/50 text-[#111111] flex items-center justify-center hover:bg-[#111111] hover:text-[#F1F0EC] hover:border-[#111111] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              aria-hidden="true"
+      {/* Bottom Corner Metadata */}
+      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-8 md:px-12 lg:px-16 pb-5 sm:pb-7 md:pb-10 mt-auto">
+        {/* Mobile: stack vertically, centered */}
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
+          {/* Left: Owner name + scroll arrow */}
+          <div data-hero-meta className="flex items-center sm:items-start sm:flex-col gap-3 sm:gap-4">
+            <a
+              href="#about"
+              data-cursor-hover
+              aria-label={about.sectionLabel}
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-black/50 text-[#111111] flex items-center justify-center shrink-0 hover:bg-[#111111] hover:text-[#F1F0EC] hover:border-[#111111] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
             >
-              <path d="M7 7l10 10" />
-              <path d="M17 7v10H7" />
-            </svg>
-          </a>
-        </div>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                aria-hidden="true"
+              >
+                <path d="M7 7l10 10" />
+                <path d="M17 7v10H7" />
+              </svg>
+            </a>
+            <p className="text-[9px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#525252]">
+              {siteConfig.ownerName}
+            </p>
+          </div>
 
-        {/* Bottom Right: Tagline + vertical discipline list */}
-        <div data-hero-meta className="text-right flex flex-col items-end gap-3">
-          <p className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#111111] font-medium max-w-[200px] sm:max-w-[260px] leading-relaxed">
-            {hero.subtitle}
-          </p>
-          <ul className="hidden sm:flex flex-col items-end gap-0.5 text-[10px] uppercase tracking-[0.22em] text-[#525252]">
-            {services.map((service, i) => (
-              <li key={i}>{service.title}</li>
-            ))}
-          </ul>
+          {/* Right: Tagline + disciplines */}
+          <div data-hero-meta className="text-left sm:text-right flex flex-col items-start sm:items-end gap-1.5 sm:gap-3">
+            <p className="text-[9px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#111111] font-medium max-w-[260px] leading-relaxed">
+              {hero.subtitle}
+            </p>
+            <ul className="hidden sm:flex flex-col items-end gap-0.5 text-[10px] uppercase tracking-[0.22em] text-[#525252]">
+              {services.map((service, i) => (
+                <li key={i}>{service.title}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

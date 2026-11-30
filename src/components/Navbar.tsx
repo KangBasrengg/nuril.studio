@@ -12,7 +12,6 @@ export default function Navbar() {
   const navRef = useRef<HTMLElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
-  // Detect whether top viewport bar overlaps a dark section (#about, #experience, #contact)
   useEffect(() => {
     const checkSurfaceAndActive = () => {
       const y = window.scrollY;
@@ -50,7 +49,18 @@ export default function Navbar() {
     };
   }, []);
 
-  // Entrance reveal
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -70,7 +80,6 @@ export default function Navbar() {
     return () => ctx.revert();
   }, []);
 
-  // Close mobile menu with Escape (R-26, R-32)
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -97,11 +106,11 @@ export default function Navbar() {
         aria-label="Primary navigation"
         className={`w-full border-b transition-colors duration-300 backdrop-blur-sm ${bgTone} ${textTone}`}
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex items-center justify-between h-16 md:h-20">
-          {/* Left: Brand logo with minimal dot */}
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 flex items-center justify-between h-14 sm:h-16 md:h-20">
+          {/* Brand */}
           <a
             href="#hero"
-            className="inline-flex items-center gap-1.5 text-sm sm:text-base font-bold uppercase tracking-[0.18em] py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm md:text-base font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
           >
             <span>{siteConfig.brand}</span>
             <span
@@ -112,7 +121,7 @@ export default function Navbar() {
             />
           </a>
 
-          {/* Center: Floating pill nav container matching reference video */}
+          {/* Center pill nav — desktop only */}
           <ul
             className={`hidden md:flex items-center gap-1 p-1 rounded-full border transition-colors duration-300 ${
               onDarkSection
@@ -143,7 +152,7 @@ export default function Navbar() {
             })}
           </ul>
 
-          {/* Right: Social icons + GitHub & Let's Talk CTA */}
+          {/* Right side — desktop only */}
           <div className="hidden md:flex items-center gap-2">
             <a
               href={siteConfig.instagram}
@@ -206,12 +215,12 @@ export default function Navbar() {
             </a>
           </div>
 
-          {/* Mobile Menu Toggle (min 44px target with text affordance per R-03) */}
+          {/* Mobile Menu Toggle */}
           <button
             ref={menuBtnRef}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className={`md:hidden relative z-50 min-w-[44px] min-h-[44px] px-3 rounded-full border inline-flex items-center justify-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
+            className={`md:hidden relative z-[60] min-w-[44px] min-h-[44px] px-3 rounded-full border inline-flex items-center justify-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current transition-colors duration-200 ${
               menuOpen
                 ? "border-white/45 text-white"
                 : onDarkSection
@@ -224,50 +233,52 @@ export default function Navbar() {
             <span>{menuOpen ? "Close" : "Menu"}</span>
           </button>
         </div>
+      </nav>
 
-        {/* Mobile Fullscreen Navigation Drawer */}
-        <div
-          className={`md:hidden fixed inset-0 bg-[#0A0A0A] text-white z-40 flex flex-col items-center justify-center gap-6 px-6 transition-opacity duration-300 ${
-            menuOpen
-              ? "opacity-100 pointer-events-auto"
-              : "opacity-0 pointer-events-none"
-          }`}
-          aria-hidden={!menuOpen}
-        >
+      {/* Mobile Fullscreen Navigation Drawer — z-[55] between button z-[60] and content */}
+      <div
+        className={`md:hidden fixed inset-0 z-[55] bg-[#0A0A0A] text-white flex flex-col items-center justify-center transition-all duration-300 ease-out ${
+          menuOpen
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
+        }`}
+        aria-hidden={!menuOpen}
+      >
+        <nav className="flex flex-col items-center gap-5 w-full px-8">
           {siteConfig.navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
               tabIndex={menuOpen ? 0 : -1}
               onClick={() => setMenuOpen(false)}
-              className="font-hero text-5xl text-white hover:text-neutral-400 transition-colors uppercase py-1"
+              className="font-hero text-4xl sm:text-5xl text-white hover:text-neutral-400 transition-colors uppercase py-1 text-center"
             >
               {link.label}
             </a>
           ))}
+        </nav>
 
-          <div className="flex flex-col items-center gap-3 mt-6 w-full max-w-xs">
-            <a
-              href={`mailto:${siteConfig.email}`}
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setMenuOpen(false)}
-              className="w-full min-h-[44px] flex items-center justify-center px-8 py-3 bg-white text-[#0A0A0A] text-xs font-semibold uppercase tracking-[0.2em] rounded-full"
-            >
-              {siteConfig.ctaLabel}
-            </a>
-            <a
-              href={siteConfig.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={() => setMenuOpen(false)}
-              className="w-full min-h-[44px] flex items-center justify-center px-8 py-3 border border-white/30 text-white text-xs uppercase tracking-[0.2em] rounded-full"
-            >
-              {siteConfig.githubLabel}
-            </a>
-          </div>
+        <div className="flex flex-col items-center gap-3 mt-10 w-full px-8 max-w-xs">
+          <a
+            href={`mailto:${siteConfig.email}`}
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => setMenuOpen(false)}
+            className="w-full min-h-[48px] flex items-center justify-center px-8 py-3 bg-white text-[#0A0A0A] text-xs font-semibold uppercase tracking-[0.2em] rounded-full"
+          >
+            {siteConfig.ctaLabel}
+          </a>
+          <a
+            href={siteConfig.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => setMenuOpen(false)}
+            className="w-full min-h-[48px] flex items-center justify-center px-8 py-3 border border-white/30 text-white text-xs uppercase tracking-[0.2em] rounded-full"
+          >
+            {siteConfig.githubLabel}
+          </a>
         </div>
-      </nav>
+      </div>
     </header>
   );
 }

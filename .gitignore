@@ -44,3 +44,4 @@ next-env.d.ts
 /.secret/
 /anti-slop/
 /antislop/
+src/app/img/

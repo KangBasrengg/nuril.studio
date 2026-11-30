@@ -106,8 +106,8 @@ export default function About() {
         {/* Full-bleed Monochrome Starry Night background matching video */}
         <div className="absolute inset-0 z-0 pointer-events-none select-none">
           <Image
-            src={about.backgroundImage}
-            alt={about.backgroundAlt}
+            src="/about-photo.jpg"
+            alt="About background portrait"
             fill
             loading="lazy"
             className="object-cover grayscale contrast-125 opacity-60 md:opacity-75"
