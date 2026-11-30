@@ -18,15 +18,48 @@ export default function Hero() {
 
     if (prefersReducedMotion || !sectionRef.current) return;
 
+    const section = sectionRef.current;
+    const headlineEl = section.querySelector(
+      "[data-hero-headline]"
+    ) as HTMLElement | null;
+    const headlineParallaxEl = section.querySelector(
+      "[data-hero-headline-parallax]"
+    ) as HTMLElement | null;
+    const photoEl = section.querySelector(
+      "[data-hero-photo]"
+    ) as HTMLElement | null;
+    const photoParallaxEl = section.querySelector(
+      "[data-hero-photo-parallax]"
+    ) as HTMLElement | null;
+    const metaEls = section.querySelectorAll("[data-hero-meta]");
+
     const ctx = gsap.context(() => {
-      // 1. One-shot initial entrance on INNER wrappers so ScrollTrigger never records opacity: 0
+      // 1. One-shot initial entrance on INNER wrappers
       const tl = gsap.timeline({
         defaults: { ease: "power2.out" },
         delay: 1.05,
+        onComplete() {
+          // After entrance finishes, force the final state as inline styles
+          // so ScrollTrigger scrub on OUTER wrappers can never override these
+          if (headlineEl) {
+            gsap.set(headlineEl, {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              clearProps: "filter",
+            });
+          }
+          if (photoEl) {
+            gsap.set(photoEl, { y: 0, opacity: 1 });
+          }
+          metaEls.forEach((el) => {
+            gsap.set(el, { y: 0, opacity: 1 });
+          });
+        },
       });
 
       tl.fromTo(
-        "[data-hero-headline]",
+        headlineEl,
         {
           y: 22,
           scale: 1.04,
@@ -43,7 +76,7 @@ export default function Hero() {
         }
       )
         .fromTo(
-          "[data-hero-photo]",
+          photoEl,
           {
             y: 40,
             opacity: 0,
@@ -56,7 +89,7 @@ export default function Hero() {
           "-=0.45"
         )
         .fromTo(
-          "[data-hero-meta]",
+          metaEls,
           {
             y: 16,
             opacity: 0,
@@ -70,16 +103,16 @@ export default function Hero() {
           "-=0.4"
         );
 
-      // 2. Scroll parallax on OUTER wrappers with explicit fromTo(start -> end) & immediateRender: false
+      // 2. Scroll parallax on OUTER wrappers only — these never touch inner element opacity
       gsap.fromTo(
-        "[data-hero-photo-parallax]",
+        photoParallaxEl,
         { yPercent: 0 },
         {
           yPercent: 10,
           ease: "none",
           immediateRender: false,
           scrollTrigger: {
-            trigger: sectionRef.current,
+            trigger: section,
             start: "top top",
             end: "bottom top",
             scrub: true,
@@ -88,22 +121,21 @@ export default function Hero() {
       );
 
       gsap.fromTo(
-        "[data-hero-headline-parallax]",
-        { yPercent: 0, opacity: 1 },
+        headlineParallaxEl,
+        { yPercent: 0 },
         {
           yPercent: -10,
-          opacity: 0.35,
           ease: "none",
           immediateRender: false,
           scrollTrigger: {
-            trigger: sectionRef.current,
+            trigger: section,
             start: "10% top",
             end: "bottom top",
             scrub: true,
           },
         }
       );
-    }, sectionRef);
+    }, section);
 
     return () => ctx.revert();
   }, []);
