@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { useContent, useLanguage, type Lang } from "@/i18n/LanguageProvider";
 import { languages } from "@/content";
-import { GithubIcon, InstagramIcon, LinkedInIcon } from "./icons";
 
 export default function Navbar() {
   const { siteConfig } = useContent();
@@ -133,7 +132,9 @@ export default function Navbar() {
   };
 
   const textTone = onDarkSection || menuOpen ? "text-white" : "text-[#111111]";
-  const bgTone = scrolled
+  const bgTone = menuOpen
+    ? "bg-transparent border-transparent"
+    : scrolled
     ? onDarkSection
       ? "bg-[#0A0A0A]/90 border-white/10"
       : "bg-[#F1F0EC]/90 border-black/10"
@@ -144,7 +145,10 @@ export default function Navbar() {
       <nav
         ref={navRef}
         aria-label="Primary navigation"
-        className={`w-full border-b transition-colors duration-300 backdrop-blur-sm ${bgTone} ${textTone}`}
+        className={`w-full border-b transition-colors duration-300 backdrop-blur-sm ${bgTone} ${textTone} ${
+          // backdrop-blur creates its own stacking context, so lift the whole bar above the drawer
+          menuOpen ? "relative z-[60]" : ""
+        }`}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 flex items-center justify-between h-14 sm:h-16 md:h-20">
           {/* Brand */}
@@ -195,48 +199,6 @@ export default function Navbar() {
           {/* Right side — desktop only */}
           <div className="hidden md:flex items-center gap-2">
             {langSwitch("desktop")}
-            <a
-              href={siteConfig.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
-                onDarkSection
-                  ? "border-white/40 text-neutral-200 hover:border-white hover:text-white"
-                  : "border-black/50 text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-[#F1F0EC]"
-              }`}
-            >
-              <InstagramIcon size={15} />
-            </a>
-
-            <a
-              href={siteConfig.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
-                onDarkSection
-                  ? "border-white/40 text-neutral-200 hover:border-white hover:text-white"
-                  : "border-black/50 text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-[#F1F0EC]"
-              }`}
-            >
-              <LinkedInIcon size={14} />
-            </a>
-
-            <a
-              href={siteConfig.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={siteConfig.githubLabel}
-              className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
-                onDarkSection
-                  ? "border-white/40 text-neutral-200 hover:border-white hover:text-white"
-                  : "border-black/50 text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-[#F1F0EC]"
-              }`}
-            >
-              <GithubIcon size={16} />
-            </a>
-
             <a
               href={`mailto:${siteConfig.email}`}
               className={`inline-flex items-center justify-center h-11 px-5 rounded-full text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
@@ -303,17 +265,6 @@ export default function Navbar() {
             className="w-full min-h-[48px] flex items-center justify-center px-8 py-3 bg-white text-[#0A0A0A] text-xs font-semibold uppercase tracking-[0.2em] rounded-full"
           >
             {siteConfig.ctaLabel}
-          </a>
-          <a
-            href={siteConfig.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            tabIndex={menuOpen ? 0 : -1}
-            onClick={() => setMenuOpen(false)}
-            className="w-full min-h-[48px] flex items-center justify-center gap-2 px-8 py-3 border border-white/30 text-white text-xs uppercase tracking-[0.2em] rounded-full"
-          >
-            <GithubIcon size={15} />
-            {siteConfig.githubLabel}
           </a>
         </div>
       </div>
