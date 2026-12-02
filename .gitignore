@@ -45,3 +45,7 @@ next-env.d.ts
 /anti-slop/
 /antislop/
 src/app/img/
+
+# local only: personal documents (CV) and Claude Code settings
+*.pdf
+.claude/

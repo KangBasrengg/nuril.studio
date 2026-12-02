@@ -20,10 +20,15 @@ const VERT_SHADER = `
   uniform float uOffsetX;
   uniform float uCardHalfW;
   uniform float uCardHalfH;
-  uniform float uAspect;
+  // Uniforms shared with the fragment shader must use matching precision
+  uniform mediump float uAspect;
   uniform float uCurveRadius;
   uniform float uCamDist;
+  uniform float uScrollVel;
+  uniform mediump float uSlideVel;
+  uniform mediump float uTime;
   varying vec2 vUv;
+  varying vec2 vNdc;
 
   void main() {
     vUv = aUv;
@@ -39,9 +44,16 @@ const VERT_SHADER = `
     float dist = max(0.55, uCamDist - cz * 1.12);
     float focal = 1.68;
 
-    float sx = (cx * focal / dist) / uAspect;
-    float sy = (aPos.y * uCardHalfH * focal) / dist;
+    float localY = aPos.y * uCardHalfH;
+    // Page scroll velocity bends each card like a flag (center lags behind edges)
+    localY += uScrollVel * 0.09 * (1.0 - aPos.x * aPos.x);
+    // Sliding between projects adds a travelling wave across the strip
+    localY += sin(worldX * 3.2 - uTime * 5.0) * uSlideVel * 0.035;
 
+    float sx = (cx * focal / dist) / uAspect;
+    float sy = (localY * focal) / dist;
+
+    vNdc = vec2(sx, sy);
     gl_Position = vec4(sx, sy, clamp(-cz * 0.1, -0.95, 0.95), 1.0);
   }
 `;
@@ -51,15 +63,42 @@ const FRAG_SHADER = `
   uniform sampler2D uTex;
   uniform float uAlpha;
   uniform float uGray;
+  uniform vec2 uMouse;
+  uniform float uHover;
+  uniform float uAspect;
+  uniform float uSlideVel;
+  uniform float uTime;
   varying vec2 vUv;
+  varying vec2 vNdc;
 
   void main() {
-    vec4 texColor = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y));
-    float lum = dot(texColor.rgb, vec3(0.299, 0.587, 0.114));
-    vec3 mono = vec3(lum);
-    // Crisp high-contrast monochrome blend with subtle tonal preservation
-    vec3 finalRgb = mix(texColor.rgb, mono, uGray);
-    gl_FragColor = vec4(finalRgb, texColor.a * uAlpha);
+    vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+
+    // Mouse lens: ripple + pull towards the cursor, strongest at its center
+    vec2 toMouse = (vNdc - uMouse) * vec2(uAspect, 1.0);
+    float d = length(toMouse);
+    float lens = (1.0 - smoothstep(0.0, 0.42, d)) * uHover;
+    vec2 dir = d > 0.0001 ? toMouse / d : vec2(0.0);
+    uv -= dir * lens * 0.035;
+    uv += dir * sin(d * 34.0 - uTime * 5.0) * 0.004 * lens;
+
+    // Liquid displacement while the strip is moving
+    float slide = clamp(abs(uSlideVel), 0.0, 1.0);
+    uv.y += sin(uv.x * 12.0 + uTime * 7.0) * 0.012 * slide;
+    uv.x += sin(uv.y * 9.0 - uTime * 6.0) * 0.008 * slide;
+
+    // Chromatic split from both hover and motion
+    float split = lens * 0.012 + slide * 0.02;
+    float r = texture2D(uTex, uv + vec2(split, 0.0)).r;
+    vec4 baseTex = texture2D(uTex, uv);
+    float b = texture2D(uTex, uv - vec2(split, 0.0)).b;
+    vec3 rgb = vec3(r, baseTex.g, b);
+
+    float lum = dot(rgb, vec3(0.299, 0.587, 0.114));
+    // Colour bleeds back in under the cursor
+    float gray = uGray * (1.0 - lens * 0.9);
+    vec3 finalRgb = mix(rgb, vec3(lum), gray);
+    gl_FragColor = vec4(finalRgb, baseTex.a * uAlpha);
   }
 `;
 
@@ -174,6 +213,32 @@ export default function CurvedStripCanvas({
     const uTex = gl.getUniformLocation(program, "uTex");
     const uAlpha = gl.getUniformLocation(program, "uAlpha");
     const uGray = gl.getUniformLocation(program, "uGray");
+    const uMouse = gl.getUniformLocation(program, "uMouse");
+    const uHover = gl.getUniformLocation(program, "uHover");
+    const uScrollVel = gl.getUniformLocation(program, "uScrollVel");
+    const uSlideVel = gl.getUniformLocation(program, "uSlideVel");
+    const uTime = gl.getUniformLocation(program, "uTime");
+
+    // Interaction state, eased every frame
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0, hover: 0, hoverTarget: 0 };
+    let lastScrollY = window.scrollY;
+    let scrollVel = 0;
+    let slideVel = 0;
+    let lastPos = virtualPosRef.current;
+    const startTime = performance.now();
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const rect = canvas.getBoundingClientRect();
+      mouse.tx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.ty = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      mouse.hoverTarget = 1;
+    };
+    const onPointerLeave = () => {
+      mouse.hoverTarget = 0;
+    };
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerleave", onPointerLeave);
 
     // Load project image textures cleanly with neutral 1x1 fallback until image completes
     const textures: (WebGLTexture | null)[] = projects.map((proj) => {
@@ -210,8 +275,14 @@ export default function CurvedStripCanvas({
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     let rafId = 0;
+    let visible = true;
 
     const renderFrame = () => {
+      // Stop the loop entirely while the strip is off-screen
+      if (!visible) {
+        rafId = 0;
+        return;
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
       const height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
@@ -252,6 +323,30 @@ export default function CurvedStripCanvas({
 
       const count = Math.max(1, projects.length);
       const pos = virtualPosRef.current;
+
+      // Ease mouse + hover, and derive smoothed scroll / slide velocities
+      if (mouse.hover < 0.01 && mouse.hoverTarget > 0) {
+        mouse.x = mouse.tx;
+        mouse.y = mouse.ty;
+      }
+      mouse.x += (mouse.tx - mouse.x) * 0.12;
+      mouse.y += (mouse.ty - mouse.y) * 0.12;
+      mouse.hover += (mouse.hoverTarget - mouse.hover) * 0.08;
+
+      const sy = window.scrollY;
+      const rawScroll = Math.max(-1, Math.min(1, (sy - lastScrollY) / 40));
+      lastScrollY = sy;
+      scrollVel += (rawScroll - scrollVel) * 0.1;
+
+      const rawSlide = Math.max(-1, Math.min(1, (pos - lastPos) * 12));
+      lastPos = pos;
+      slideVel += (rawSlide - slideVel) * 0.15;
+
+      gl.uniform2f(uMouse, mouse.x, mouse.y);
+      gl.uniform1f(uHover, mouse.hover);
+      gl.uniform1f(uScrollVel, scrollVel);
+      gl.uniform1f(uSlideVel, slideVel);
+      gl.uniform1f(uTime, (performance.now() - startTime) / 1000);
       const baseIndex = Math.round(pos);
 
       // Draw slots [-2, -1, 0, +1, +2] continuously for seamless panoramic wings even with 3 projects
@@ -281,8 +376,23 @@ export default function CurvedStripCanvas({
 
     rafId = requestAnimationFrame(renderFrame);
 
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !rafId) {
+          lastScrollY = window.scrollY;
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      },
+      { rootMargin: "120px 0px" }
+    );
+    io.observe(canvas);
+
     return () => {
+      io.disconnect();
       cancelAnimationFrame(rafId);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerleave", onPointerLeave);
       textures.forEach((t) => {
         if (t) gl.deleteTexture(t);
       });

@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { hero, siteConfig, about, services } from "@/content";
+import { useContent } from "@/i18n/LanguageProvider";
+import HeroParticles from "./HeroParticles";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Hero() {
+  const { hero, siteConfig, about, services } = useContent();
   const sectionRef = useRef<HTMLElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const [particles, setParticles] = useState(false);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -17,6 +21,14 @@ export default function Hero() {
     ).matches;
 
     if (prefersReducedMotion || !sectionRef.current) return;
+
+    // Particle portrait only on desktop with a precise pointer
+    const useParticles = window.matchMedia(
+      "(min-width: 768px) and (pointer: fine)"
+    ).matches;
+    const particlesRaf = useParticles
+      ? requestAnimationFrame(() => setParticles(true))
+      : 0;
 
     const section = sectionRef.current;
     const headlineEl = section.querySelector(
@@ -46,7 +58,7 @@ export default function Hero() {
               clearProps: "filter",
             });
           }
-          if (photoEl) {
+          if (photoEl && !useParticles) {
             gsap.set(photoEl, { y: 0, opacity: 1 });
           }
           metaEls.forEach((el) => {
@@ -73,7 +85,7 @@ export default function Hero() {
         }
       )
         .fromTo(
-          photoEl,
+          useParticles ? [] : photoEl,
           {
             y: 40,
             opacity: 0,
@@ -133,7 +145,10 @@ export default function Hero() {
       );
     }, section);
 
-    return () => ctx.revert();
+    return () => {
+      cancelAnimationFrame(particlesRaf);
+      ctx.revert();
+    };
   }, []);
 
   return (
@@ -161,7 +176,16 @@ export default function Hero() {
         data-hero-photo-parallax
         className="pointer-events-none select-none absolute bottom-14 sm:bottom-0 left-1/2 -translate-x-1/2 z-10 w-[78vw] max-w-[330px] sm:w-[54vw] sm:max-w-[420px] md:max-w-[460px] lg:max-w-[490px] flex justify-center"
       >
+        {particles && (
+          <HeroParticles
+            // Small optimised copy: particles only sample ~140px of detail
+            src="/_next/image?url=%2Fhero-photo.png&w=384&q=75"
+            photoRef={photoRef}
+            sectionRef={sectionRef}
+          />
+        )}
         <div
+          ref={photoRef}
           data-hero-photo
           className="relative w-full aspect-[981/1100]"
           style={{

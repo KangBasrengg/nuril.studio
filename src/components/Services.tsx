@@ -3,11 +3,12 @@
 import { useRef, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { services, servicesSection, siteConfig } from "@/content";
+import { useContent } from "@/i18n/LanguageProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Services() {
+  const { services, servicesSection, siteConfig } = useContent();
   const sectionRef = useRef<HTMLElement>(null);
   const [openIndex, setOpenIndex] = useState<number>(services.length - 1);
 

@@ -2,9 +2,13 @@
 
 import { useState, useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { siteConfig } from "@/content";
+import { useContent, useLanguage, type Lang } from "@/i18n/LanguageProvider";
+import { languages } from "@/content";
+import { GithubIcon, InstagramIcon, LinkedInIcon } from "./icons";
 
 export default function Navbar() {
+  const { siteConfig } = useContent();
+  const { lang, setLang } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [onDarkSection, setOnDarkSection] = useState(false);
   const [activeHref, setActiveHref] = useState("#hero");
@@ -92,6 +96,42 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
+  const langSwitch = (variant: "desktop" | "mobile") => {
+    const dark = onDarkSection || (variant === "mobile" && menuOpen);
+    return (
+      <div
+        role="group"
+        aria-label={siteConfig.languageLabel}
+        className={`inline-flex items-center p-1 rounded-full border transition-colors duration-300 ${
+          dark ? "border-white/40" : "border-black/50"
+        } ${variant === "desktop" ? "h-11" : "h-[44px]"}`}
+      >
+        {languages.map((l) => {
+          const active = lang === l.code;
+          return (
+            <button
+              key={l.code}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setLang(l.code as Lang)}
+              className={`h-full min-w-[36px] px-2.5 rounded-full text-[10px] font-semibold tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
+                active
+                  ? dark
+                    ? "bg-white text-[#0A0A0A]"
+                    : "bg-[#111111] text-[#F1F0EC]"
+                  : dark
+                    ? "text-neutral-300 hover:text-white"
+                    : "text-[#404040] hover:text-[#111111]"
+              }`}
+            >
+              {l.label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
   const textTone = onDarkSection || menuOpen ? "text-white" : "text-[#111111]";
   const bgTone = scrolled
     ? onDarkSection
@@ -154,6 +194,7 @@ export default function Navbar() {
 
           {/* Right side — desktop only */}
           <div className="hidden md:flex items-center gap-2">
+            {langSwitch("desktop")}
             <a
               href={siteConfig.instagram}
               target="_blank"
@@ -165,11 +206,7 @@ export default function Navbar() {
                   : "border-black/50 text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-[#F1F0EC]"
               }`}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                <rect x="2" y="2" width="20" height="20" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-              </svg>
+              <InstagramIcon size={15} />
             </a>
 
             <a
@@ -183,24 +220,21 @@ export default function Navbar() {
                   : "border-black/50 text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-[#F1F0EC]"
               }`}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
-                <rect x="2" y="9" width="4" height="12" />
-                <circle cx="4" cy="4" r="2" />
-              </svg>
+              <LinkedInIcon size={14} />
             </a>
 
             <a
               href={siteConfig.github}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1.5 h-11 px-4 rounded-full border text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
+              aria-label={siteConfig.githubLabel}
+              className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
                 onDarkSection
-                  ? "border-white/40 text-white hover:bg-white hover:text-[#0A0A0A]"
-                  : "border-black/50 text-[#111111] hover:bg-[#111111] hover:text-[#F1F0EC]"
+                  ? "border-white/40 text-neutral-200 hover:border-white hover:text-white"
+                  : "border-black/50 text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-[#F1F0EC]"
               }`}
             >
-              <span>{siteConfig.githubLabel}</span>
+              <GithubIcon size={16} />
             </a>
 
             <a
@@ -215,12 +249,14 @@ export default function Navbar() {
             </a>
           </div>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile: language switch + menu toggle */}
+          <div className="md:hidden relative z-[60] flex items-center gap-2">
+          {langSwitch("mobile")}
           <button
             ref={menuBtnRef}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className={`md:hidden relative z-[60] min-w-[44px] min-h-[44px] px-3 rounded-full border inline-flex items-center justify-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current transition-colors duration-200 ${
+            className={`min-w-[44px] min-h-[44px] px-3 rounded-full border inline-flex items-center justify-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current transition-colors duration-200 ${
               menuOpen
                 ? "border-white/45 text-white"
                 : onDarkSection
@@ -230,8 +266,9 @@ export default function Navbar() {
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
           >
-            <span>{menuOpen ? "Close" : "Menu"}</span>
+            <span>{menuOpen ? siteConfig.closeLabel : siteConfig.menuLabel}</span>
           </button>
+          </div>
         </div>
       </nav>
 
@@ -273,8 +310,9 @@ export default function Navbar() {
             rel="noopener noreferrer"
             tabIndex={menuOpen ? 0 : -1}
             onClick={() => setMenuOpen(false)}
-            className="w-full min-h-[48px] flex items-center justify-center px-8 py-3 border border-white/30 text-white text-xs uppercase tracking-[0.2em] rounded-full"
+            className="w-full min-h-[48px] flex items-center justify-center gap-2 px-8 py-3 border border-white/30 text-white text-xs uppercase tracking-[0.2em] rounded-full"
           >
+            <GithubIcon size={15} />
             {siteConfig.githubLabel}
           </a>
         </div>

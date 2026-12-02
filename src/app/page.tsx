@@ -11,6 +11,7 @@ import Experience from "@/components/Experience";
 import Works from "@/components/Works";
 import Services from "@/components/Services";
 import Footer from "@/components/Footer";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 export default function Home() {
   const [preloaderDone, setPreloaderDone] = useState(false);
@@ -23,6 +24,7 @@ export default function Home() {
   }, []);
 
   return (
+    <LanguageProvider>
     <div className="min-h-screen bg-[#F1F0EC] text-[#111111]">
       {!preloaderDone && <Preloader onComplete={handlePreloaderComplete} />}
       <CustomCursor />
@@ -36,5 +38,6 @@ export default function Home() {
       </main>
       <Footer />
     </div>
+    </LanguageProvider>
   );
 }

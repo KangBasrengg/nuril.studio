@@ -3,11 +3,13 @@
 import { useRef, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { siteConfig, contactSection } from "@/content";
+import { useContent } from "@/i18n/LanguageProvider";
+import { GithubIcon, InstagramIcon, LinkedInIcon } from "./icons";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Footer() {
+  const { siteConfig, contactSection } = useContent();
   const sectionRef = useRef<HTMLElement>(null);
   const [year, setYear] = useState(2026);
 
@@ -44,9 +46,9 @@ export default function Footer() {
   }, []);
 
   const socials = [
-    { label: "Instagram", href: siteConfig.instagram },
-    { label: "LinkedIn", href: siteConfig.linkedin },
-    { label: siteConfig.githubLabel, href: siteConfig.github },
+    { label: "Instagram", href: siteConfig.instagram, Icon: InstagramIcon },
+    { label: "LinkedIn", href: siteConfig.linkedin, Icon: LinkedInIcon },
+    { label: siteConfig.githubLabel, href: siteConfig.github, Icon: GithubIcon },
   ];
 
   return (
@@ -90,8 +92,9 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               data-cursor-hover
-              className="min-h-[44px] inline-flex items-center justify-center px-6 py-2.5 rounded-full border border-white/40 text-white text-xs font-medium uppercase tracking-[0.18em] hover:border-white hover:bg-white hover:text-[#0A0A0A] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-white/40 text-white text-xs font-medium uppercase tracking-[0.18em] hover:border-white hover:bg-white hover:text-[#0A0A0A] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
+              <social.Icon size={15} />
               {social.label}
             </a>
           ))}

@@ -4,12 +4,14 @@ import { useRef, useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { projects, worksSection } from "@/content";
+import { useContent } from "@/i18n/LanguageProvider";
 import CurvedStripCanvas from "./CurvedStripCanvas";
+import { GithubIcon } from "./icons";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Works() {
+  const { projects, worksSection } = useContent();
   const sectionRef = useRef<HTMLElement>(null);
   const count = projects.length;
 
@@ -188,6 +190,90 @@ export default function Works() {
   const hasExternalLink =
     activeProject && activeProject.link && activeProject.link !== "#";
 
+  // All project captions are stacked in one grid cell so the block always
+  // takes the height of the longest one: switching never shifts the layout.
+  const renderMeta = (align: "center" | "left") => (
+    <div className="grid mb-5">
+      {projects.map((proj, i) => {
+        const isActive = i === activeIndex;
+        return (
+          <div
+            key={proj.id}
+            aria-hidden={!isActive}
+            inert={!isActive}
+            className={`[grid-area:1/1] transition-[opacity,transform,filter] duration-500 ease-out ${
+              isActive
+                ? "opacity-100 translate-y-0 blur-0"
+                : "opacity-0 translate-y-3 blur-[2px] pointer-events-none"
+            }`}
+          >
+            <p className="text-[11px] uppercase tracking-[0.26em] text-[#525252] mb-1.5">
+              {proj.category} · {proj.year}
+            </p>
+            <h3
+              className={`font-hero text-[#111111] uppercase tracking-tight mb-2 ${
+                align === "center" ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl"
+              }`}
+            >
+              {proj.title}
+            </h3>
+            <p className="text-sm text-[#525252] leading-relaxed mb-4">
+              {proj.desc}
+            </p>
+            <div
+              className={`flex flex-wrap items-center gap-1.5 ${
+                align === "center" ? "justify-center" : "justify-start"
+              }`}
+            >
+              {proj.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full border border-black/45 text-[#404040]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const renderActions = () => (
+    <>
+      {hasExternalLink ? (
+        <a
+          href={activeProject.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor-hover
+          className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#111111] text-[#F1F0EC] text-[11px] font-medium uppercase tracking-[0.18em] hover:bg-[#2a2a2a] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+        >
+          {activeProject.link.includes("github.com") && <GithubIcon size={14} />}
+          <span>{worksSection.ctaLabel}</span>
+        </a>
+      ) : (
+        <span className="min-h-[44px] inline-flex items-center px-4 py-2 rounded-full border border-black/45 text-[#525252] text-[11px] uppercase tracking-[0.16em]">
+          {activeProject.linkNote || worksSection.soonLabel}
+        </span>
+      )}
+      {activeProject.repo && (
+        <a
+          href={activeProject.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor-hover
+          aria-label={worksSection.repoLabel}
+          title={worksSection.repoLabel}
+          className="min-w-[44px] min-h-[44px] rounded-full border border-black/50 text-[#111111] flex items-center justify-center hover:bg-[#111111] hover:text-[#F1F0EC] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+        >
+          <GithubIcon size={16} />
+        </a>
+      )}
+    </>
+  );
+
   const getOffset = (index: number) => {
     let offset = index - virtualPos;
     if (count >= 2) {
@@ -336,32 +422,13 @@ export default function Works() {
           {/* Centered Active Metadata Below Curved Carousel (Matches video 00:13-00:17) */}
           <div className="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 mt-6 md:mt-8">
             <div className="max-w-xl mx-auto text-center">
-              <p className="text-[11px] uppercase tracking-[0.26em] text-[#525252] mb-1.5">
-                {activeProject.category}
-              </p>
-              <h3 className="font-hero text-3xl sm:text-4xl text-[#111111] uppercase tracking-tight mb-2">
-                {activeProject.title}
-              </h3>
-              <p className="text-sm text-[#525252] leading-relaxed mb-4">
-                {activeProject.desc}
-              </p>
+              {renderMeta("center")}
 
-              <div className="flex flex-wrap items-center justify-center gap-1.5 mb-5">
-                {activeProject.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full border border-black/45 text-[#404040]"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex items-center justify-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <button
                   type="button"
                   onClick={() => stepBy(-1)}
-                  aria-label="Previous project"
+                  aria-label={worksSection.prevLabel}
                   className="min-w-[44px] min-h-[44px] rounded-full border border-black/50 text-[#111111] flex items-center justify-center hover:bg-[#111111] hover:text-[#F1F0EC] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
                 >
                   ←
@@ -375,30 +442,13 @@ export default function Works() {
                 <button
                   type="button"
                   onClick={() => stepBy(1)}
-                  aria-label="Next project"
+                  aria-label={worksSection.nextLabel}
                   className="min-w-[44px] min-h-[44px] rounded-full border border-black/50 text-[#111111] flex items-center justify-center hover:bg-[#111111] hover:text-[#F1F0EC] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
                 >
                   →
                 </button>
 
-                {hasExternalLink ? (
-                  <a
-                    href={activeProject.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor-hover
-                    className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#111111] text-[#F1F0EC] text-[11px] font-medium uppercase tracking-[0.18em] hover:bg-[#2a2a2a] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
-                  >
-                    <span>{worksSection.ctaLabel}</span>
-                  </a>
-                ) : (
-                  <span
-                    className="min-h-[44px] inline-flex items-center px-4 py-2 rounded-full border border-black/45 text-[#525252] text-[11px] uppercase tracking-[0.16em]"
-                    title="Placeholder link in src/content.js"
-                  >
-                    {worksSection.ctaLabel} (Preview)
-                  </span>
-                )}
+                {renderActions()}
               </div>
             </div>
           </div>
@@ -411,39 +461,10 @@ export default function Works() {
         >
           {/* Left: Centerpiece Title & Active Info */}
           <div className="lg:col-span-4 order-2 lg:order-1">
-            <p className="text-[11px] uppercase tracking-[0.26em] text-[#525252] mb-2">
-              {activeProject.category}
-            </p>
-            <h3 className="font-hero text-4xl sm:text-5xl text-[#111111] uppercase mb-3">
-              {activeProject.title}
-            </h3>
-            <p className="text-sm text-[#525252] leading-relaxed mb-5">
-              {activeProject.desc}
-            </p>
-            <div className="flex flex-wrap gap-1.5 mb-6">
-              {activeProject.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-[10px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full border border-black/45 text-[#404040]"
-                >
-                  {tag}
-                </span>
-              ))}
+            {renderMeta("left")}
+            <div className="flex flex-wrap items-center gap-3">
+              {renderActions()}
             </div>
-            {hasExternalLink ? (
-              <a
-                href={activeProject.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[44px] inline-flex items-center px-6 py-2.5 rounded-full bg-[#111111] text-[#F1F0EC] text-xs uppercase tracking-[0.18em] hover:bg-[#2a2a2a] transition-colors"
-              >
-                {worksSection.ctaLabel}
-              </a>
-            ) : (
-              <span className="min-h-[44px] inline-flex items-center px-5 py-2 rounded-full border border-black/50 text-[#525252] text-xs uppercase tracking-[0.16em]">
-                {worksSection.ctaLabel} (Preview)
-              </span>
-            )}
           </div>
 
           {/* Center: 3D Tilted Stack */}
@@ -514,6 +535,9 @@ export default function Works() {
                 >
                   <span className="text-xs uppercase tracking-[0.16em]">
                     {proj.title}
+                  </span>
+                  <span className="ml-2 text-[10px] tabular-nums tracking-[0.16em] text-[#666660]">
+                    &apos;{proj.year.slice(-2)}
                   </span>
                 </button>
               );

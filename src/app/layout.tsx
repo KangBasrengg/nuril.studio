@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     url: siteConfig.url,
     siteName: siteConfig.brand,
-    locale: "id_ID",
+    locale: "en_US",
     type: "website",
     images: [
       {
@@ -60,7 +60,7 @@ const jsonLd = {
   name: siteConfig.ownerName,
   url: siteConfig.url,
   email: siteConfig.email,
-  jobTitle: "Creative Technologist & Full Stack Developer",
+  jobTitle: "Full-Stack Software Engineer",
   sameAs: [siteConfig.github, siteConfig.linkedin, siteConfig.instagram],
 };
 
@@ -70,7 +70,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${anton.variable} ${inter.variable}`}>
+    <html lang="en" className={`${anton.variable} ${inter.variable}`}>
       <head>
         <script
           type="application/ld+json"
