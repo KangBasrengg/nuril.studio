@@ -84,16 +84,17 @@ export default function Hero() {
           clearProps: "filter",
         }
       )
+        // With particles on, the portrait's entrance is handled by HeroParticles
         .fromTo(
-          useParticles ? [] : photoEl,
+          useParticles ? {} : photoEl,
           {
             y: 40,
-            opacity: 0,
+            opacity: useParticles ? 1 : 0,
           },
           {
             y: 0,
             opacity: 1,
-            duration: 0.7,
+            duration: useParticles ? 0 : 0.7,
           },
           "-=0.45"
         )

@@ -213,7 +213,7 @@ export default function About() {
 
             {/* Center Role Headline */}
             <div data-about-inner-fade className="relative z-10 my-10 md:my-auto py-4">
-              <h2 className="font-hero text-[10vw] sm:text-5xl md:text-6xl lg:text-[4.5vw] leading-[0.88] text-white uppercase max-w-4xl">
+              <h2 className="font-hero text-[10vw] sm:text-5xl md:text-6xl lg:text-[4.5vw] leading-[1.02] text-white uppercase max-w-4xl">
                 {about.role}
               </h2>
             </div>

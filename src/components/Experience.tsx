@@ -197,7 +197,7 @@ export default function Experience() {
                     </span>
                   </div>
 
-                  <h2 className="font-hero text-[7vw] lg:text-[5.5vw] leading-[0.88] uppercase text-white mb-6">
+                  <h2 className="font-hero text-[7vw] lg:text-[5.5vw] leading-[1.02] uppercase text-white mb-6">
                     {slide.title}
                   </h2>
 
@@ -243,7 +243,7 @@ export default function Experience() {
         <p className="text-[11px] uppercase tracking-[0.28em] text-neutral-400 mb-3">
           {about.sectionLabel}
         </p>
-        <h2 className="font-hero text-[13vw] leading-[0.86] text-white uppercase mb-10">
+        <h2 className="font-hero text-[13vw] leading-[1.02] text-white uppercase mb-10">
           {about.timelineTitle}
         </h2>
 

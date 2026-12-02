@@ -76,7 +76,6 @@ button:disabled,
   font-family: var(--font-anton), "Anton", sans-serif !important;
   font-weight: 400;
   letter-spacing: -0.02em;
-  line-height: 0.84;
   text-transform: uppercase;
 }
 

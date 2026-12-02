@@ -68,7 +68,7 @@ export default function Footer() {
 
         <h2
           data-footer-reveal
-          className="font-hero text-[15vw] sm:text-[11vw] md:text-[8.5vw] lg:text-[7vw] leading-[0.86] text-white uppercase mb-6"
+          className="font-hero text-[15vw] sm:text-[11vw] md:text-[8.5vw] lg:text-[7vw] leading-[1.02] text-white uppercase mb-6"
         >
           {contactSection.titleLine1} {contactSection.titleLine2}
         </h2>

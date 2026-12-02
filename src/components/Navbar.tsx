@@ -157,12 +157,6 @@ export default function Navbar() {
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm md:text-base font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
           >
             <span>{siteConfig.brand}</span>
-            <span
-              aria-hidden="true"
-              className={`inline-block w-1.5 h-1.5 rounded-full ${
-                onDarkSection || menuOpen ? "bg-white" : "bg-[#111111]"
-              }`}
-            />
           </a>
 
           {/* Center pill nav — desktop only */}

@@ -128,7 +128,7 @@ export const dictionaries = {
     hero: {
       titleLine1: "EXPLORE MY",
       titleLine2: "PORTFOLIO",
-      subtitle: "I HATE BORING PORTFOLIO WEBSITES",
+      subtitle: "SOFTWARE ENGINEER",
     },
     about: {
       sectionLabel: "About Me",
@@ -210,7 +210,7 @@ export const dictionaries = {
     hero: {
       titleLine1: "EXPLORE MY",
       titleLine2: "PORTFOLIO",
-      subtitle: "SAYA BENCI WEBSITE PORTFOLIO YANG MEMBOSANKAN",
+      subtitle: "SOFTWARE ENGINEER",
     },
     about: {
       sectionLabel: "Tentang Saya",
