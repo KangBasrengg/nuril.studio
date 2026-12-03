@@ -112,10 +112,10 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
           },
           "+=0.04"
         )
-        .fromTo(
-          "[data-preloader-dot]",
-          { scale: 0, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.18, ease: "power2.out" },
+        // Small "pop" on the logo once the ring finishes
+        .to(
+          "[data-preloader-brand]",
+          { scale: 1.05, duration: 0.16, ease: "power2.out", yoyo: true, repeat: 1 },
           "-=0.16"
         )
         .to({}, { duration: 0.12 })
@@ -171,19 +171,23 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
           />
         </svg>
 
-        <div className="relative z-10 flex items-baseline gap-1">
-          <p
-            data-preloader-brand
-            className="text-xl sm:text-2xl font-semibold tracking-[0.3em] uppercase text-white"
-            style={{ textShadow: "0 0 20px rgba(255,255,255,0.4)" }}
-          >
-            {siteConfig.brand}
-          </p>
+        <div className="relative z-10 flex items-center justify-center">
+          {/* Logo PNG used as a white mask (same asset as the navbar) */}
           <span
-            data-preloader-dot
+            data-preloader-brand
             aria-hidden="true"
-            className="inline-block w-1.5 h-1.5 rounded-full bg-white opacity-0"
-            style={{ boxShadow: "0 0 10px rgba(255,255,255,0.8)" }}
+            className="block w-[150px] sm:w-[176px] aspect-[358/128] bg-white"
+            style={{
+              WebkitMaskImage: "url(/logo.png)",
+              maskImage: "url(/logo.png)",
+              WebkitMaskSize: "contain",
+              maskSize: "contain",
+              WebkitMaskRepeat: "no-repeat",
+              maskRepeat: "no-repeat",
+              WebkitMaskPosition: "center",
+              maskPosition: "center",
+              filter: "drop-shadow(0 0 14px rgba(255,255,255,0.35))",
+            }}
           />
         </div>
 

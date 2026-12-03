@@ -154,9 +154,24 @@ export default function Navbar() {
           {/* Brand */}
           <a
             href="#hero"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm md:text-base font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+            aria-label={siteConfig.brand}
+            className="inline-flex items-center py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
           >
-            <span>{siteConfig.brand}</span>
+            {/* Logo PNG used as a mask filled with currentColor, so it follows the navbar text colour */}
+            <span
+              aria-hidden="true"
+              className="block h-7 sm:h-8 md:h-9 aspect-[358/128] bg-current transition-colors duration-300"
+              style={{
+                WebkitMaskImage: "url(/logo.png)",
+                maskImage: "url(/logo.png)",
+                WebkitMaskSize: "contain",
+                maskSize: "contain",
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat",
+                WebkitMaskPosition: "left center",
+                maskPosition: "left center",
+              }}
+            />
           </a>
 
           {/* Center pill nav — desktop only */}
