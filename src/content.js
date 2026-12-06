@@ -31,6 +31,15 @@ const projectBase = [
     tags: ["React Native", "Laravel", "PostgreSQL", "Sentry"],
   },
   {
+    id: 5,
+    title: "Luna",
+    year: "2026",
+    image: "/projects/luna.jpg",
+    link: "https://github.com/miqdadbadjuber/luna",
+    repo: "",
+    tags: ["Python", "FastAPI", "FFmpeg", "Whisper"],
+  },
+  {
     id: 2,
     title: "AI Interview Platform",
     year: "2026",
@@ -82,6 +91,11 @@ const projectCopy = {
       desc: "AI legal assistant for Indonesian law, built from zero to live production. Midtrans subscription billing, AI token and quota logic, and Supabase auth.",
       linkNote: "",
     },
+    5: {
+      category: "Open Source Contributor",
+      desc: "Contributor to a local-first video downloader and AI clipper with 400+ GitHub stars. Merged fixes for dependency conflicts in the yt-dlp and faster-whisper pipeline, with transcriber improvements in review.",
+      linkNote: "",
+    },
   },
   id: {
     1: {
@@ -102,6 +116,11 @@ const projectCopy = {
     4: {
       category: "AI SaaS",
       desc: "Asisten hukum AI untuk hukum Indonesia, dibangun dari nol sampai live production. Langganan via Midtrans, logika token dan kuota AI, serta auth Supabase.",
+      linkNote: "",
+    },
+    5: {
+      category: "Kontributor Open Source",
+      desc: "Kontributor di video downloader dan AI clipper local-first dengan 400+ bintang GitHub. Perbaikan konflik dependency di pipeline yt-dlp dan faster-whisper sudah di-merge, dan peningkatan transcriber sedang di-review.",
       linkNote: "",
     },
   },
