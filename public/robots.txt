@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nuril.studio/sitemap.xml
+Sitemap: https://nuril-studio.vercel.app/sitemap.xml

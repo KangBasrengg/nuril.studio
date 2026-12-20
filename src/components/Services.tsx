@@ -118,7 +118,7 @@ export default function Services() {
                   className="accordion-body"
                   data-open={isOpen}
                 >
-                  <div className="accordion-inner">
+                  <div className="accordion-inner" inert={!isOpen}>
                     <div className="px-6 sm:px-10 pb-7 pt-2">
                       <p className="text-sm sm:text-base text-neutral-200 leading-[1.8] max-w-2xl mb-6">
                         {service.desc}

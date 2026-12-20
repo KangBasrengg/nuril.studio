@@ -152,7 +152,7 @@ export default function About() {
         {/* Desktop Split Title Overlay ("ABOUT" | "ME") flanking expanding box */}
         <div
           aria-hidden="true"
-          className="hidden md:flex pointer-events-none select-none absolute inset-0 z-20 items-center justify-center gap-16 px-8"
+          className="hidden md:flex md:motion-reduce:hidden pointer-events-none select-none absolute inset-0 z-20 items-center justify-center gap-16 px-8"
         >
           <span
             data-about-split-left

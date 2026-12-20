@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 interface CurvedProjectItem {
   id: number;
@@ -12,6 +12,8 @@ interface CurvedStripCanvasProps {
   projects: CurvedProjectItem[];
   virtualPos: number;
   onCardClick: (offsetFromCenter: number) => void;
+  /** Called when WebGL cannot run, so the parent can show plain images. Must be stable. */
+  onUnavailable: () => void;
 }
 
 const VERT_SHADER = `
@@ -122,10 +124,10 @@ export default function CurvedStripCanvas({
   projects,
   virtualPos,
   onCardClick,
+  onUnavailable,
 }: CurvedStripCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const virtualPosRef = useRef(virtualPos);
-  const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     virtualPosRef.current = virtualPos;
@@ -141,24 +143,27 @@ export default function CurvedStripCanvas({
       premultipliedAlpha: false,
     });
     if (!gl) {
-      const raf = requestAnimationFrame(() => setWebglFailed(true));
+      const raf = requestAnimationFrame(onUnavailable);
       return () => cancelAnimationFrame(raf);
     }
 
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SHADER);
     const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SHADER);
     if (!vs || !fs) {
-      const raf = requestAnimationFrame(() => setWebglFailed(true));
+      const raf = requestAnimationFrame(onUnavailable);
       return () => cancelAnimationFrame(raf);
     }
 
     const program = gl.createProgram();
-    if (!program) return;
+    if (!program) {
+      const raf = requestAnimationFrame(onUnavailable);
+      return () => cancelAnimationFrame(raf);
+    }
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      const raf = requestAnimationFrame(() => setWebglFailed(true));
+      const raf = requestAnimationFrame(onUnavailable);
       return () => cancelAnimationFrame(raf);
     }
 
@@ -239,6 +244,7 @@ export default function CurvedStripCanvas({
     };
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerleave", onPointerLeave);
+    canvas.addEventListener("webglcontextlost", onUnavailable);
 
     // Load project image textures cleanly with neutral 1x1 fallback until image completes
     const textures: (WebGLTexture | null)[] = projects.map((proj) => {
@@ -393,6 +399,7 @@ export default function CurvedStripCanvas({
       cancelAnimationFrame(rafId);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
+      canvas.removeEventListener("webglcontextlost", onUnavailable);
       textures.forEach((t) => {
         if (t) gl.deleteTexture(t);
       });
@@ -403,11 +410,7 @@ export default function CurvedStripCanvas({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [projects]);
-
-  if (webglFailed) {
-    return null;
-  }
+  }, [projects, onUnavailable]);
 
   return (
     <canvas

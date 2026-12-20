@@ -25,7 +25,7 @@ const projectBase = [
     id: 1,
     title: "Kolaris HR Suite",
     year: "2026",
-    image: "/projects/project-2.jpg",
+    image: "/projects/kolaris.jpg",
     link: "#",
     repo: "",
     tags: ["React Native", "Laravel", "PostgreSQL", "Sentry"],
@@ -93,7 +93,7 @@ const projectCopy = {
     },
     5: {
       category: "Open Source Contributor",
-      desc: "Contributor to a local-first video downloader and AI clipper with 400+ GitHub stars. Merged fixes for dependency conflicts in the yt-dlp and faster-whisper pipeline, with transcriber improvements in review.",
+      desc: "Contributor to a local-first video downloader and AI clipper with 400+ GitHub stars. Three merged pull requests: cut local Whisper memory on a nearly 4-hour video from about 11 GB to under 1 GB, added GPU detection, and fixed broken yt-dlp and faster-whisper installs.",
       linkNote: "",
     },
   },
@@ -120,7 +120,7 @@ const projectCopy = {
     },
     5: {
       category: "Kontributor Open Source",
-      desc: "Kontributor di video downloader dan AI clipper local-first dengan 400+ bintang GitHub. Perbaikan konflik dependency di pipeline yt-dlp dan faster-whisper sudah di-merge, dan peningkatan transcriber sedang di-review.",
+      desc: "Kontributor di video downloader dan AI clipper local-first dengan 400+ bintang GitHub. Tiga pull request sudah di-merge: memangkas memori Whisper lokal pada video hampir 4 jam dari sekitar 11 GB ke di bawah 1 GB, menambah deteksi GPU, dan memperbaiki instalasi yt-dlp dan faster-whisper yang rusak.",
       linkNote: "",
     },
   },

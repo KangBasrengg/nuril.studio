@@ -19,6 +19,8 @@ export default function Works() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [virtualPos, setVirtualPos] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
+  const handleWebglUnavailable = useCallback(() => setWebglFailed(true), []);
 
   const posObjRef = useRef({ pos: 0 });
   const tweenRef = useRef<gsap.core.Tween | null>(null);
@@ -366,10 +368,11 @@ export default function Works() {
             }}
             className="relative w-full cursor-grab active:cursor-grabbing select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
           >
-            {!reducedMotion ? (
+            {!reducedMotion && !webglFailed ? (
               <CurvedStripCanvas
                 projects={projects}
                 virtualPos={virtualPos}
+                onUnavailable={handleWebglUnavailable}
                 onCardClick={(delta) => {
                   if (hasDraggedRef.current) return;
                   if (delta !== 0) {
@@ -384,7 +387,7 @@ export default function Works() {
                 }}
               />
             ) : (
-              /* Fallback / Reduced-motion static CSS 3D stage */
+              /* Plain image stage: reduced motion, or WebGL unavailable */
               <div className="works-perspective relative w-full h-[320px] sm:h-[380px] flex items-center justify-center">
                 {projects.map((proj, i) => {
                   const offset = getOffset(i);

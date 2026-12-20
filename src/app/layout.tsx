@@ -70,7 +70,13 @@ export default function RootLayout({
     <html lang="en" className={`${anton.variable} ${inter.variable}`}>
       <head>
         {/* Logo is used as a CSS mask in the preloader and navbar; fetch it early */}
-        <link rel="preload" href="/logo.png" as="image" type="image/png" />
+        <link
+          rel="preload"
+          href="/logo.png"
+          as="image"
+          type="image/png"
+          crossOrigin="anonymous"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

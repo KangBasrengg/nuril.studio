@@ -126,7 +126,7 @@ export default function Experience() {
       className="relative bg-[#0A0A0A] text-white border-t border-white/10 overflow-hidden"
     >
       {/* DESKTOP: Pinned Horizontal Parallax Experience Stage (Matches video 00:08-00:11) */}
-      <div className="hidden md:flex flex-col justify-between h-[100dvh] w-full relative overflow-hidden">
+      <div className="hidden md:flex md:motion-reduce:hidden flex-col justify-between h-[100dvh] w-full relative overflow-hidden">
         {/* Top HUD Bar: Active slide indicator left + Progress track right */}
         <div className="relative z-20 max-w-[1440px] w-full mx-auto px-10 lg:px-16 pt-24 pb-4 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-3">
@@ -238,12 +238,12 @@ export default function Experience() {
         </div>
       </div>
 
-      {/* MOBILE (< md): Clean Reflowed Vertical Timeline (No cramped horizontal pinning) */}
-      <div className="md:hidden py-20 px-5 sm:px-8">
+      {/* MOBILE (< md) and reduced motion: Clean Reflowed Vertical Timeline (No cramped horizontal pinning) */}
+      <div className="md:hidden md:motion-reduce:block max-w-5xl mx-auto py-20 px-5 sm:px-8">
         <p className="text-[11px] uppercase tracking-[0.28em] text-neutral-400 mb-3">
           {about.sectionLabel}
         </p>
-        <h2 className="font-hero text-[13vw] leading-[1.02] text-white uppercase mb-10">
+        <h2 className="font-hero text-[13vw] md:text-7xl leading-[1.02] text-white uppercase mb-10">
           {about.timelineTitle}
         </h2>
 
