@@ -28,6 +28,7 @@ export default function Works() {
   const hasDraggedRef = useRef(false);
   const dragStartXRef = useRef(0);
   const dragStartPosRef = useRef(0);
+  const dragPxPerCardRef = useRef(260);
   const wheelSnapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -123,6 +124,8 @@ export default function Works() {
     hasDraggedRef.current = false;
     dragStartXRef.current = e.clientX;
     dragStartPosRef.current = posObjRef.current.pos;
+    // Larger stages need a longer drag per project, so cards track the pointer
+    dragPxPerCardRef.current = Math.max(260, e.currentTarget.clientWidth * 0.35);
   };
 
   useEffect(() => {
@@ -132,7 +135,7 @@ export default function Works() {
       if (Math.abs(dx) > 6) {
         hasDraggedRef.current = true;
       }
-      const nextPos = dragStartPosRef.current - dx / 260;
+      const nextPos = dragStartPosRef.current - dx / dragPxPerCardRef.current;
       posObjRef.current.pos = nextPos;
       setVirtualPos(nextPos);
       setActiveIndex(normalizeIndex(nextPos));
@@ -299,12 +302,12 @@ export default function Works() {
     <section
       ref={sectionRef}
       id="works"
-      className="py-24 md:py-32 bg-[#F1F0EC] text-[#111111] overflow-hidden"
+      className="py-24 md:pb-32 bg-[#F1F0EC] text-[#111111] overflow-hidden"
     >
       {/* Top Bar: Eyebrow label + View Toggle (Panoramic Strip / Orbital Drum matching video) */}
       <div
         data-works-reveal
-        className="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex flex-wrap items-center justify-between gap-4 mb-8 md:mb-10"
+        className="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex flex-wrap items-center justify-between gap-4 mb-6"
       >
         <div>
           <p className="text-[11px] uppercase tracking-[0.28em] text-[#525252] mb-1">
@@ -351,7 +354,8 @@ export default function Works() {
       {/* Main Showcase Stage */}
       {viewMode === "strip" ? (
         <div data-works-reveal>
-          {/* Interactive Drag/Wheel/Keyboard Stage */}
+          {/* Interactive Drag/Wheel/Keyboard Stage. Its height (100svh - 480px) leaves room
+              for the top bar, caption and buttons, so everything fits on one screen */}
           <div
             tabIndex={0}
             role="region"
@@ -366,7 +370,7 @@ export default function Works() {
                 e.stopPropagation();
               }
             }}
-            className="relative w-full cursor-grab active:cursor-grabbing select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+            className="relative w-full overflow-hidden bg-[#2A2A28] cursor-grab active:cursor-grabbing select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F1F0EC]"
           >
             {!reducedMotion && !webglFailed ? (
               <CurvedStripCanvas
@@ -388,32 +392,33 @@ export default function Works() {
               />
             ) : (
               /* Plain image stage: reduced motion, or WebGL unavailable */
-              <div className="works-perspective relative w-full h-[320px] sm:h-[380px] flex items-center justify-center">
+              <div className="works-perspective relative w-full h-[54vw] sm:h-[min(44vw,max(320px,100svh-480px))] overflow-hidden flex items-center justify-center">
                 {projects.map((proj, i) => {
                   const offset = getOffset(i);
                   const abs = Math.abs(offset);
-                  const rotateY = Math.max(-25, Math.min(25, -offset * 25));
-                  const scale = abs < 0.35 ? 1.05 : 0.88;
+                  // Only the centre card is large (same layout as the WebGL strip)
+                  const near = Math.min(1, abs);
+                  const scale = 1 - near * 0.7;
+                  const shift =
+                    Math.sign(offset) * (near * 67 + (abs - near) * 32);
                   const opacity = abs < 0.35 ? 1 : 0.6;
                   return (
                     <div
                       key={proj.id}
                       onClick={() => stepBy(offset)}
                       style={{
-                        transform: `translate3d(${offset * 340}px, 0, ${
-                          -abs * 90
-                        }px) rotateY(${rotateY}deg) scale(${scale})`,
+                        transform: `translateX(${shift}%) scale(${scale})`,
                         opacity,
                         zIndex: Math.round(30 - abs * 10),
                       }}
-                      className="absolute w-[280px] sm:w-[380px] aspect-[16/10] bg-[#111111] border border-black/15 rounded-lg overflow-hidden"
+                      className="absolute h-[88%] aspect-video bg-[#111111] border border-white/15 rounded-lg overflow-hidden"
                     >
                       <Image
                         src={proj.image}
                         alt={proj.title}
                         fill
                         className="object-cover grayscale"
-                        sizes="380px"
+                        sizes="(min-width: 640px) 68vw, 84vw"
                       />
                     </div>
                   );
@@ -484,15 +489,17 @@ export default function Works() {
                 e.stopPropagation();
               }
             }}
-            className="lg:col-span-5 order-1 lg:order-2 relative h-[320px] sm:h-[380px] flex items-center justify-center works-perspective cursor-grab active:cursor-grabbing select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+            className="lg:col-span-5 order-1 lg:order-2 relative h-[340px] sm:h-[540px] flex items-center justify-center works-perspective cursor-grab active:cursor-grabbing select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
           >
             {projects.map((proj, i) => {
               const offset = getOffset(i);
               const abs = Math.abs(offset);
               const isSelected = abs < 0.35;
-              const ty = offset * 110;
               const rotateX = offset * -18;
-              const scale = isSelected ? 1.04 : 0.86;
+              // Only the selected card is large; the rest shrink behind it
+              const near = Math.min(1, abs);
+              const scale = 1 - near * 0.4 - (abs - near) * 0.15;
+              const ty = Math.sign(offset) * (near * 46 + (abs - near) * 22);
               return (
                 <button
                   key={proj.id}
@@ -500,11 +507,11 @@ export default function Works() {
                   onClick={() => stepBy(offset)}
                   aria-label={`Select ${proj.title}`}
                   style={{
-                    transform: `translate3d(0, ${ty}px, ${-abs * 70}px) rotateX(${rotateX}deg) scale(${scale})`,
+                    transform: `translateY(${ty}%) rotateX(${rotateX}deg) scale(${scale})`,
                     opacity: isSelected ? 1 : 0.5,
                     zIndex: Math.round(30 - abs * 10),
                   }}
-                  className={`group absolute w-[260px] sm:w-[340px] aspect-[16/10] rounded-lg overflow-hidden border transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
+                  className={`group absolute w-[min(100%,300px)] sm:w-[min(100%,500px)] aspect-video rounded-lg overflow-hidden border transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
                     isSelected ? "border-[#111111]" : "border-black/50"
                   }`}
                 >
@@ -514,7 +521,7 @@ export default function Works() {
                     fill
                     loading="lazy"
                     className="object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
-                    sizes="340px"
+                    sizes="(min-width: 640px) 500px, 300px"
                   />
                 </button>
               );

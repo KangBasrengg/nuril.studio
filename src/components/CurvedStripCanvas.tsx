@@ -20,12 +20,15 @@ const VERT_SHADER = `
   attribute vec2 aPos;
   attribute vec2 aUv;
   uniform float uOffsetX;
+  uniform float uCenterX;
+  uniform float uScale;
   uniform float uCardHalfW;
   uniform float uCardHalfH;
   // Uniforms shared with the fragment shader must use matching precision
   uniform mediump float uAspect;
   uniform float uCurveRadius;
   uniform float uCamDist;
+  uniform float uZoom;
   uniform float uScrollVel;
   uniform mediump float uSlideVel;
   uniform mediump float uTime;
@@ -37,13 +40,14 @@ const VERT_SHADER = `
     float localX = aPos.x * uCardHalfW;
     float worldX = uOffsetX + localX;
 
-    // Map planar X onto a concave cylindrical arc wrapping subtly toward the viewer
-    float theta = worldX / uCurveRadius;
+    // Bulge each card toward the viewer like a ball: the centre is closest, edges fall away
+    float theta = localX / uCurveRadius;
     float cx = uCurveRadius * sin(theta);
-    float cz = uCurveRadius * (1.0 - cos(theta));
+    float radiusY = uCurveRadius * 0.6;
+    float phi = aPos.y * uCardHalfH / radiusY;
+    float cz = uCurveRadius * (1.0 - cos(theta)) + radiusY * (1.0 - cos(phi));
 
-    // Distance from camera; clamping prevents extreme distortion at wide FOVs
-    float dist = max(0.55, uCamDist - cz * 1.12);
+    float dist = uCamDist + cz * 1.12;
     float focal = 1.68;
 
     float localY = aPos.y * uCardHalfH;
@@ -52,8 +56,8 @@ const VERT_SHADER = `
     // Sliding between projects adds a travelling wave across the strip
     localY += sin(worldX * 3.2 - uTime * 5.0) * uSlideVel * 0.035;
 
-    float sx = (cx * focal / dist) / uAspect;
-    float sy = (localY * focal) / dist;
+    float sx = uCenterX + (cx * focal / dist) * uZoom * uScale / uAspect;
+    float sy = (localY * focal) * uZoom * uScale / dist;
 
     vNdc = vec2(sx, sy);
     gl_Position = vec4(sx, sy, clamp(-cz * 0.1, -0.95, 0.95), 1.0);
@@ -63,6 +67,7 @@ const VERT_SHADER = `
 const FRAG_SHADER = `
   precision mediump float;
   uniform sampler2D uTex;
+  uniform vec2 uCover;
   uniform float uAlpha;
   uniform float uGray;
   uniform vec2 uMouse;
@@ -74,7 +79,8 @@ const FRAG_SHADER = `
   varying vec2 vNdc;
 
   void main() {
-    vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+    // Crop like object-fit: cover so images are never stretched
+    vec2 uv = (vec2(vUv.x, 1.0 - vUv.y) - 0.5) * uCover + 0.5;
 
     // Mouse lens: ripple + pull towards the cursor, strongest at its center
     vec2 toMouse = (vNdc - uMouse) * vec2(uAspect, 1.0);
@@ -100,9 +106,42 @@ const FRAG_SHADER = `
     // Colour bleeds back in under the cursor
     float gray = uGray * (1.0 - lens * 0.9);
     vec3 finalRgb = mix(rgb, vec3(lum), gray);
-    gl_FragColor = vec4(finalRgb, baseTex.a * uAlpha);
+    // Premultiplied output keeps antialiased card edges free of dark fringes
+    float alpha = baseTex.a * uAlpha;
+    gl_FragColor = vec4(finalRgb * alpha, alpha);
   }
 `;
+
+const CARD_HALF_W = 0.72;
+const CARD_HALF_H = 0.402; // 16:9, same as the project images
+const CURVE_RADIUS = 2.15;
+const CAM_DIST = 2.1;
+// Largest half width / half height of the centre card as projected by the vertex shader at zoom 1
+const PROJECTED_HALF_W = 0.532;
+const PROJECTED_HALF_H = 0.311;
+// Only the centre card is large; every other card shrinks to this fraction of it
+const SIDE_SCALE = 0.3;
+const CARD_GAP = 0.03;
+
+/** Zoom that makes the centre card fill the stage, leaving room for small neighbours beside it. */
+function getCardZoom(width: number, height: number) {
+  const maxWidth = width < 640 ? 0.84 : 0.68;
+  return Math.min(
+    (maxWidth * (width / height)) / PROJECTED_HALF_W,
+    0.88 / PROJECTED_HALF_H
+  );
+}
+
+/** Size and horizontal centre (NDC) of a card `offset` slots from the centre. */
+function getCardLayout(offset: number, centreHalfW: number) {
+  const abs = Math.abs(offset);
+  const near = Math.min(1, abs);
+  const sideHalfW = centreHalfW * SIDE_SCALE;
+  const x =
+    near * (centreHalfW + CARD_GAP + sideHalfW) +
+    (abs - near) * (2 * sideHalfW + CARD_GAP);
+  return { scale: 1 - near * (1 - SIDE_SCALE), x: Math.sign(offset) * x };
+}
 
 function compileShader(
   gl: WebGLRenderingContext,
@@ -140,7 +179,7 @@ export default function CurvedStripCanvas({
     const gl = canvas.getContext("webgl", {
       alpha: true,
       antialias: true,
-      premultipliedAlpha: false,
+      premultipliedAlpha: true,
     });
     if (!gl) {
       const raf = requestAnimationFrame(onUnavailable);
@@ -167,7 +206,7 @@ export default function CurvedStripCanvas({
       return () => cancelAnimationFrame(raf);
     }
 
-    // Build subdivided quad grid (36 cols x 14 rows) so cylinder curvature bends smoothly
+    // Build subdivided quad grid (36 cols x 14 rows) so the curvature bends smoothly
     const cols = 36;
     const rows = 14;
     const positions: number[] = [];
@@ -210,11 +249,15 @@ export default function CurvedStripCanvas({
     const aPos = gl.getAttribLocation(program, "aPos");
     const aUv = gl.getAttribLocation(program, "aUv");
     const uOffsetX = gl.getUniformLocation(program, "uOffsetX");
+    const uCenterX = gl.getUniformLocation(program, "uCenterX");
+    const uScale = gl.getUniformLocation(program, "uScale");
     const uCardHalfW = gl.getUniformLocation(program, "uCardHalfW");
     const uCardHalfH = gl.getUniformLocation(program, "uCardHalfH");
     const uAspect = gl.getUniformLocation(program, "uAspect");
     const uCurveRadius = gl.getUniformLocation(program, "uCurveRadius");
     const uCamDist = gl.getUniformLocation(program, "uCamDist");
+    const uZoom = gl.getUniformLocation(program, "uZoom");
+    const uCover = gl.getUniformLocation(program, "uCover");
     const uTex = gl.getUniformLocation(program, "uTex");
     const uAlpha = gl.getUniformLocation(program, "uAlpha");
     const uGray = gl.getUniformLocation(program, "uGray");
@@ -247,7 +290,8 @@ export default function CurvedStripCanvas({
     canvas.addEventListener("webglcontextlost", onUnavailable);
 
     // Load project image textures cleanly with neutral 1x1 fallback until image completes
-    const textures: (WebGLTexture | null)[] = projects.map((proj) => {
+    const imageAspects = projects.map(() => CARD_HALF_W / CARD_HALF_H);
+    const textures: (WebGLTexture | null)[] = projects.map((proj, i) => {
       const tex = gl.createTexture();
       if (!tex) return null;
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -266,6 +310,7 @@ export default function CurvedStripCanvas({
       const img = new window.Image();
       img.crossOrigin = "anonymous";
       img.onload = () => {
+        imageAspects[i] = img.naturalWidth / img.naturalHeight;
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -278,7 +323,7 @@ export default function CurvedStripCanvas({
     });
 
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     let rafId = 0;
     let visible = true;
@@ -314,18 +359,17 @@ export default function CurvedStripCanvas({
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
 
       const aspect = width / height;
-      const isMobile = aspect < 1.0;
-      const cardHalfW = isMobile ? 0.52 : 0.72;
-      const cardHalfH = isMobile ? 0.34 : 0.44;
-      const cardSpan = cardHalfW * 2.18;
-      const curveRadius = isMobile ? 1.55 : 2.15;
-      const camDist = isMobile ? 1.95 : 2.1;
+      const cardSpan = CARD_HALF_W * 2.18;
+      const cardAspect = CARD_HALF_W / CARD_HALF_H;
 
-      gl.uniform1f(uCardHalfW, cardHalfW);
-      gl.uniform1f(uCardHalfH, cardHalfH);
+      gl.uniform1f(uCardHalfW, CARD_HALF_W);
+      gl.uniform1f(uCardHalfH, CARD_HALF_H);
+      const zoom = getCardZoom(canvas.clientWidth, canvas.clientHeight);
+      const centreHalfW = (PROJECTED_HALF_W * zoom) / aspect;
+      gl.uniform1f(uZoom, zoom);
       gl.uniform1f(uAspect, aspect);
-      gl.uniform1f(uCurveRadius, curveRadius);
-      gl.uniform1f(uCamDist, camDist);
+      gl.uniform1f(uCurveRadius, CURVE_RADIUS);
+      gl.uniform1f(uCamDist, CAM_DIST);
 
       const count = Math.max(1, projects.length);
       const pos = virtualPosRef.current;
@@ -355,8 +399,8 @@ export default function CurvedStripCanvas({
       gl.uniform1f(uTime, (performance.now() - startTime) / 1000);
       const baseIndex = Math.round(pos);
 
-      // Draw slots [-2, -1, 0, +1, +2] continuously for seamless panoramic wings even with 3 projects
-      const slots = [-2, -1, 1, 2, 0];
+      // Draw three slots per side so cards never pop in at the edges of wide stages
+      const slots = [-3, -2, -1, 1, 2, 3, 0];
       for (const slot of slots) {
         const virtualSlot = baseIndex + slot;
         const projIdx = ((virtualSlot % count) + count) % count;
@@ -370,7 +414,16 @@ export default function CurvedStripCanvas({
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.uniform1i(uTex, 0);
+        const layout = getCardLayout(offsetFromCenter, centreHalfW);
         gl.uniform1f(uOffsetX, offsetX);
+        gl.uniform1f(uCenterX, layout.x);
+        gl.uniform1f(uScale, layout.scale);
+        const imageAspect = imageAspects[projIdx];
+        gl.uniform2f(
+          uCover,
+          Math.min(1, cardAspect / imageAspect),
+          Math.min(1, imageAspect / cardAspect)
+        );
         gl.uniform1f(uAlpha, Math.max(0.25, 1.0 - Math.max(0, abs - 1.35) * 0.75));
         gl.uniform1f(uGray, abs < 0.35 ? 0.15 : 0.85);
 
@@ -418,15 +471,20 @@ export default function CurvedStripCanvas({
       onClick={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / rect.width - 0.5;
-        if (relX < -0.2) {
+        // Half of the centre card's width, as a fraction of the stage
+        const cardHalf =
+          (PROJECTED_HALF_W * getCardZoom(rect.width, rect.height)) /
+          (rect.width / rect.height) /
+          2;
+        if (relX < -cardHalf) {
           onCardClick(-1);
-        } else if (relX > 0.2) {
+        } else if (relX > cardHalf) {
           onCardClick(1);
         } else {
           onCardClick(0);
         }
       }}
-      className="w-full h-[300px] sm:h-[360px] md:h-[420px] block"
+      className="w-full h-[54vw] sm:h-[min(44vw,max(320px,100svh-480px))] block"
       aria-hidden="true"
     />
   );
