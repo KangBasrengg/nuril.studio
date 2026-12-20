@@ -20,28 +20,6 @@ export const metadata: Metadata = {
   title: siteConfig.title,
   description: siteConfig.description,
   metadataBase: new URL(siteConfig.url),
-  openGraph: {
-    title: siteConfig.title,
-    description: siteConfig.description,
-    url: siteConfig.url,
-    siteName: siteConfig.brand,
-    locale: "en_US",
-    type: "website",
-    images: [
-      {
-        url: "/og-image.jpg?v=2",
-        width: 1200,
-        height: 630,
-        alt: siteConfig.title,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.title,
-    description: siteConfig.description,
-    images: ["/og-image.jpg?v=2"],
-  },
   robots: {
     index: true,
     follow: true,

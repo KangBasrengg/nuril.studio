@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { useContent, useLanguage, type Lang } from "@/i18n/LanguageProvider";
 import { languages } from "@/content";
+import { langPath } from "@/lib/seo";
 
 export default function Navbar() {
   const { siteConfig } = useContent();
@@ -108,12 +109,18 @@ export default function Navbar() {
         {languages.map((l) => {
           const active = lang === l.code;
           return (
-            <button
+            <a
               key={l.code}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setLang(l.code as Lang)}
-              className={`h-full min-w-[36px] px-2.5 rounded-full text-[10px] font-semibold tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
+              href={langPath[l.code as Lang]}
+              hrefLang={l.code}
+              aria-current={active ? "true" : undefined}
+              onClick={(e) => {
+                // Let the browser handle "open in new tab"; otherwise switch in place
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                setLang(l.code as Lang);
+              }}
+              className={`inline-flex items-center justify-center h-full min-w-[36px] px-2.5 rounded-full text-[10px] font-semibold tracking-[0.16em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current ${
                 active
                   ? dark
                     ? "bg-white text-[#0A0A0A]"
@@ -124,7 +131,7 @@ export default function Navbar() {
               }`}
             >
               {l.label}
-            </button>
+            </a>
           );
         })}
       </div>

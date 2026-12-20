@@ -163,10 +163,15 @@ export const dictionaries = {
       closeLabel: "Close",
       languageLabel: "Language",
     },
+    seo: {
+      title: "Website, Web & Mobile App Developer | NURIL.STUDIO",
+      description:
+        "Websites, web apps, business systems, and mobile apps by Muhammad Nuril Huda Maulani, a full-stack engineer in Indonesia. Open to remote projects.",
+    },
     hero: {
-      titleLine1: "EXPLORE MY",
-      titleLine2: "PORTFOLIO",
-      subtitle: "SOFTWARE ENGINEER",
+      titleLine1: "FULL-STACK",
+      titleLine2: "ENGINEER",
+      subtitle: "WEBSITES, WEB APPS & MOBILE APPS",
     },
     about: {
       sectionLabel: "About Me",
@@ -343,10 +348,15 @@ export const dictionaries = {
       closeLabel: "Tutup",
       languageLabel: "Bahasa",
     },
+    seo: {
+      title: "Jasa Pembuatan Website & Aplikasi | NURIL.STUDIO",
+      description:
+        "Jasa pembuatan website, web app, sistem bisnis, dan aplikasi mobile oleh Muhammad Nuril Huda Maulani, full-stack engineer di Semarang. Bisa remote.",
+    },
     hero: {
-      titleLine1: "EXPLORE MY",
-      titleLine2: "PORTFOLIO",
-      subtitle: "SOFTWARE ENGINEER",
+      titleLine1: "FULL-STACK",
+      titleLine2: "ENGINEER",
+      subtitle: "JASA PEMBUATAN WEBSITE & APLIKASI",
     },
     about: {
       sectionLabel: "Tentang Saya",
