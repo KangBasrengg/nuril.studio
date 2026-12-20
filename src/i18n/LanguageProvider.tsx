@@ -84,6 +84,7 @@ export function useContent() {
       services: d.services,
       servicesSection: d.servicesSection,
       contactSection: d.contactSection,
+      chat: d.chat,
     };
   }, [lang]);
 }

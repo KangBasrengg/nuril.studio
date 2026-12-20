@@ -11,6 +11,7 @@ import Experience from "@/components/Experience";
 import Works from "@/components/Works";
 import Services from "@/components/Services";
 import Footer from "@/components/Footer";
+import ChatWidget from "@/components/ChatWidget";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 export default function Home() {
@@ -37,6 +38,7 @@ export default function Home() {
         <Services />
       </main>
       <Footer />
+      <ChatWidget />
     </div>
     </LanguageProvider>
   );

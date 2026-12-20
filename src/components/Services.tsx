@@ -124,6 +124,26 @@ export default function Services() {
                         {service.desc}
                       </p>
 
+                      <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-2.5 mb-6 text-sm text-white">
+                        {service.items.map((item) => (
+                          <li key={item} className="flex gap-3 leading-relaxed">
+                            <span aria-hidden="true" className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-white/60" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+
+                      {service.note && (
+                        <p className="text-[13px] text-neutral-400 leading-relaxed max-w-2xl mb-6">
+                          {service.note}
+                        </p>
+                      )}
+
+                      <p className="text-[13px] text-neutral-300 leading-relaxed mb-6">
+                        {servicesSection.exampleLabel}: {service.example}
+                        <span className="text-neutral-400"> · {service.stack.join(", ")}</span>
+                      </p>
+
                       <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
                         <span className="text-[11px] uppercase tracking-[0.24em] text-neutral-300">
                           {String(i + 1).padStart(2, "0")} /{" "}

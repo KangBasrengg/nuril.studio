@@ -118,7 +118,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Legal & Identity Strip */}
-      <div className="max-w-[1440px] w-full mx-auto pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] uppercase tracking-[0.2em] text-neutral-400">
+      <div className="max-w-[1440px] w-full mx-auto pt-6 sm:pr-16 min-[1600px]:pr-0 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] uppercase tracking-[0.2em] text-neutral-400">
         <p>
           © {year} {siteConfig.brand}
         </p>
