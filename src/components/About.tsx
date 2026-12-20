@@ -124,6 +124,53 @@ export default function About() {
       return () => ctx.revert();
     });
 
+    // Phones: the same opening, tied to normal scrolling instead of a pinned screen.
+    // It ends before the section reaches the top, so "#about" links land on it fully open.
+    mm.add("(max-width: 767.98px)", () => {
+      const ctx = gsap.context(() => {
+        gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: triggerRef.current,
+              start: "top 65%",
+              end: "top 5%",
+              scrub: 0.4,
+            },
+          })
+          .fromTo(
+            "[data-about-card]",
+            { clipPath: "inset(10% 26% 48% 26% round 20px)" },
+            { clipPath: "inset(0% 0% 0% 0% round 20px)", duration: 0.7 },
+            0
+          )
+          .to(
+            "[data-about-split-left]",
+            { xPercent: -80, opacity: 0, duration: 0.5 },
+            0
+          )
+          .to(
+            "[data-about-split-right]",
+            { xPercent: 80, opacity: 0, duration: 0.5 },
+            0
+          )
+          .fromTo(
+            "[data-about-inner-fade]",
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              stagger: 0.1,
+              duration: 0.35,
+              ease: "power2.out",
+            },
+            0.4
+          );
+      }, sectionRef);
+
+      return () => ctx.revert();
+    });
+
     return () => mm.revert();
   }, []);
 
@@ -149,21 +196,21 @@ export default function About() {
           />
         </div>
 
-        {/* Desktop Split Title Overlay ("ABOUT" | "ME") flanking expanding box */}
+        {/* Split title overlay ("ABOUT" | "ME"): beside the expanding box on desktop, stacked over it on phones */}
         <div
           aria-hidden="true"
-          className="hidden md:flex md:motion-reduce:hidden pointer-events-none select-none absolute inset-0 z-20 items-center justify-center gap-16 px-8"
+          className="flex motion-reduce:hidden flex-col md:flex-row items-center justify-start md:justify-center gap-1 md:gap-16 pt-[24dvh] md:pt-0 px-8 pointer-events-none select-none absolute inset-0 z-20"
         >
           <span
             data-about-split-left
-            className="font-hero text-[9vw] lg:text-[8vw] leading-[0.86] text-white uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] -translate-y-10"
+            className="font-hero text-[17vw] md:text-[9vw] lg:text-[8vw] leading-[0.86] text-white uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] md:-translate-y-10"
           >
             {leftWord}
           </span>
           {rightWord && (
             <span
               data-about-split-right
-              className="font-hero text-[9vw] lg:text-[8vw] leading-[0.86] text-white uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] translate-y-12"
+              className="font-hero text-[17vw] md:text-[9vw] lg:text-[8vw] leading-[0.86] text-white uppercase drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] md:translate-y-12"
             >
               {rightWord}
             </span>
@@ -176,7 +223,8 @@ export default function About() {
             data-about-card
             className="relative min-h-[540px] md:min-h-[78vh] w-full rounded-[20px] border border-white/15 bg-[#0A0A0A] overflow-hidden flex flex-col justify-between p-6 sm:p-10 md:p-12 lg:p-14"
           >
-            {/* Background Video inside the expanding box */}
+            {/* Background Video inside the expanding box. The near-1 opacity on phones stops
+                Chrome drawing white slivers where the moving clip edge cuts the video. */}
             <video
               ref={videoRef}
               width={960}
@@ -187,7 +235,7 @@ export default function About() {
               loop
               playsInline
               aria-hidden="true"
-              className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center brightness-90"
+              className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center brightness-90 max-md:opacity-[0.999]"
             >
               <source src="/about-video.mp4" type="video/mp4" />
             </video>
