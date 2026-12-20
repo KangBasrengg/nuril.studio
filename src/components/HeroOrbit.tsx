@@ -5,10 +5,40 @@ import { techIcons } from "./techIcons";
 
 const SECONDS_PER_TURN = 40;
 const TILT = (-8 * Math.PI) / 180;
-const MOBILE_COUNT = 5;
+const MOBILE_COUNT = 7;
 // Wait for the portrait's entrance before the icons fade in
 const FADE_DELAY = 1.9;
 const FADE_DURATION = 0.8;
+
+const ARC_STEPS = 360;
+
+/**
+ * Returns a function from path position (0 to 1) to ellipse angle, so icons keep
+ * even gaps along the path. Equal angles would bunch them up at the two ends.
+ */
+function createArcLookup(radiusX: number, radiusY: number) {
+  const lengths = [0];
+  for (let i = 1; i <= ARC_STEPS; i++) {
+    const a = ((i - 0.5) / ARC_STEPS) * Math.PI * 2;
+    lengths.push(
+      lengths[i - 1] + Math.hypot(radiusX * Math.sin(a), radiusY * Math.cos(a))
+    );
+  }
+  const total = lengths[ARC_STEPS];
+
+  return (position: number) => {
+    const target = (position % 1) * total;
+    let low = 0;
+    let high = ARC_STEPS;
+    while (high - low > 1) {
+      const mid = (low + high) >> 1;
+      if (lengths[mid] <= target) low = mid;
+      else high = mid;
+    }
+    const part = (target - lengths[low]) / (lengths[high] - lengths[low] || 1);
+    return ((low + part) / ARC_STEPS) * Math.PI * 2;
+  };
+}
 
 interface HeroOrbitProps {
   photoRef: RefObject<HTMLDivElement | null>;
@@ -31,7 +61,9 @@ export default function HeroOrbit({ photoRef, sectionRef }: HeroOrbitProps) {
 
     const items = Array.from(list.children) as HTMLElement[];
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let angle = 0;
+    let turn = 0; // 0 to 1, one full orbit
+    let arcKey = "";
+    let angleAt = createArcLookup(1, 1);
     let speed = 1;
     let elapsed = 0;
     let last = 0;
@@ -50,11 +82,18 @@ export default function HeroOrbit({ photoRef, sectionRef }: HeroOrbitProps) {
       const centerY = p.top - s.top + p.height * 0.6;
       const radiusX = Math.min(p.width * 0.95, s.width / 2 - 30);
       const radiusY = p.height * 0.13;
+      const key = `${radiusX}|${radiusY}`;
+      if (key !== arcKey) {
+        // The photo has no size until it is laid out
+        if (!radiusX || !radiusY) return;
+        arcKey = key;
+        angleAt = createArcLookup(radiusX, radiusY);
+      }
 
       items.forEach((item, i) => {
         item.style.visibility = i < count ? "visible" : "hidden";
         if (i >= count) return;
-        const a = angle + (i / count) * Math.PI * 2;
+        const a = angleAt(turn + i / count);
         const ex = Math.cos(a) * radiusX;
         const ey = Math.sin(a) * radiusY;
         const x = centerX + ex * Math.cos(TILT) - ey * Math.sin(TILT);
@@ -72,7 +111,7 @@ export default function HeroOrbit({ photoRef, sectionRef }: HeroOrbitProps) {
       elapsed += dt;
       // Ease to a stop while an icon is hovered, so its label can be read
       speed += ((hovered ? 0 : 1) - speed) * Math.min(1, dt * 6);
-      angle += (dt * speed * Math.PI * 2) / SECONDS_PER_TURN;
+      turn = (turn + (dt * speed) / SECONDS_PER_TURN) % 1;
       place(Math.max(0, Math.min(1, (elapsed - FADE_DELAY) / FADE_DURATION)));
       rafId = requestAnimationFrame(frame);
     };
