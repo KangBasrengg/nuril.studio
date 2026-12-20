@@ -31,6 +31,15 @@ const projectBase = [
     tags: ["React Native", "Laravel", "PostgreSQL", "Sentry"],
   },
   {
+    id: 6,
+    title: "Anti-Slop",
+    year: "2026",
+    image: "/projects/anti-slop.jpg",
+    link: "https://github.com/miqdadbadjuber/anti-slop",
+    repo: "",
+    tags: ["Python", "Node.js", "MCP", "CLI"],
+  },
+  {
     id: 5,
     title: "Luna",
     year: "2026",
@@ -96,6 +105,11 @@ const projectCopy = {
       desc: "Contributor to a local-first video downloader and AI clipper with 400+ GitHub stars. Three merged pull requests: cut local Whisper memory on a nearly 4-hour video from about 11 GB to under 1 GB, added GPU detection, and fixed broken yt-dlp and faster-whisper installs.",
       linkNote: "",
     },
+    6: {
+      category: "Open Source Contributor",
+      desc: "Contributor to a rulebook that keeps AI coding agents from producing generic UI, copy, and code, with 11,000+ GitHub stars. Three merged pull requests: fixed an MCP server crash, a false pass in the pixel diff, and skill updates that could break an install.",
+      linkNote: "",
+    },
   },
   id: {
     1: {
@@ -121,6 +135,11 @@ const projectCopy = {
     5: {
       category: "Kontributor Open Source",
       desc: "Kontributor di video downloader dan AI clipper local-first dengan 400+ bintang GitHub. Tiga pull request sudah di-merge: memangkas memori Whisper lokal pada video hampir 4 jam dari sekitar 11 GB ke di bawah 1 GB, menambah deteksi GPU, dan memperbaiki instalasi yt-dlp dan faster-whisper yang rusak.",
+      linkNote: "",
+    },
+    6: {
+      category: "Kontributor Open Source",
+      desc: "Kontributor di kumpulan aturan agar AI coding agent tidak menghasilkan UI, teks, dan kode generik, dengan 11.000+ bintang GitHub. Tiga pull request sudah di-merge: memperbaiki crash server MCP, pixel diff yang salah lolos, dan pembaruan skill yang bisa merusak instalasi.",
       linkNote: "",
     },
   },
