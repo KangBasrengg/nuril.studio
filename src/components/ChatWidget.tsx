@@ -11,6 +11,7 @@ export default function ChatWidget() {
   const { chat, lang, siteConfig } = useContent();
   const [pastHero, setPastHero] = useState(false);
   const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(false); // Stops the blink and waves once the chat was found
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
@@ -100,12 +101,21 @@ export default function ChatWidget() {
       <button
         ref={launcherRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+          setOpened(true);
+        }}
         aria-label={chat.open}
         title={chat.open}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#111111] text-[#F1F0EC] border border-white/40 flex items-center justify-center hover:bg-[#2A2A28] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#0B2957] text-[#F1F0EC] border border-white/40 flex items-center justify-center hover:bg-[#1B3A6C] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+        {!opened && (
+          <>
+            <span aria-hidden="true" className="chat-wave" />
+            <span aria-hidden="true" className="chat-wave chat-wave-late" />
+          </>
+        )}
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true" className={opened ? undefined : "chat-blink"}>
           <path d="M4 5h16v11H10l-5 4v-4H4z" />
         </svg>
       </button>
