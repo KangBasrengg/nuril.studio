@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useContent } from "@/i18n/LanguageProvider";
 import HeroParticles from "./HeroParticles";
+import HeroOrbit from "./HeroOrbit";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -207,6 +208,9 @@ export default function Hero() {
           />
         </div>
       </div>
+
+      {/* Tech stack icons orbiting the portrait */}
+      <HeroOrbit photoRef={photoRef} sectionRef={sectionRef} />
 
       {/* Bottom Corner Metadata */}
       <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-8 md:px-12 lg:px-16 pb-5 sm:pb-7 md:pb-10 mt-auto">
