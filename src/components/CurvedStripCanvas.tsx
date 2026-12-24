@@ -484,7 +484,7 @@ export default function CurvedStripCanvas({
           onCardClick(0);
         }
       }}
-      className="w-full h-[54vw] sm:h-[min(44vw,max(320px,100svh-480px))] block"
+      className="w-full h-[54vw] sm:h-[min(44vw,max(320px,100svh-510px))] block"
       aria-hidden="true"
     />
   );

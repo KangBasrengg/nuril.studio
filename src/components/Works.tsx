@@ -304,16 +304,18 @@ export default function Works() {
       id="works"
       className="py-24 md:pb-32 bg-[#F1F0EC] text-[#111111] overflow-hidden"
     >
-      {/* Top Bar: Eyebrow label + View Toggle (Panoramic Strip / Orbital Drum matching video) */}
+      {/* Top Bar: section title + View Toggle (Panoramic Strip / Orbital Drum matching video) */}
       <div
         data-works-reveal
-        className="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex flex-wrap items-center justify-between gap-4 mb-6"
+        className="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex flex-wrap items-end justify-between gap-4 mb-6"
       >
         <div>
-          <p className="text-[11px] uppercase tracking-[0.28em] text-[#525252] mb-1">
-            {worksSection.label}
+          <h2 className="font-hero text-[14vw] sm:text-5xl md:text-6xl leading-[0.86] text-[#111111] uppercase mb-3">
+            {worksSection.title}
+          </h2>
+          <p className="text-xs text-[#525252]">
+            {count} {worksSection.label} · {worksSection.dragHint}
           </p>
-          <p className="text-xs text-[#525252]">{worksSection.dragHint}</p>
         </div>
 
         {/* Interactive Mode Switcher (Panoramic Curved Strip vs Orbital Showcase) */}
@@ -354,7 +356,7 @@ export default function Works() {
       {/* Main Showcase Stage */}
       {viewMode === "strip" ? (
         <div data-works-reveal>
-          {/* Interactive Drag/Wheel/Keyboard Stage. Its height (100svh - 480px) leaves room
+          {/* Interactive Drag/Wheel/Keyboard Stage. Its height (100svh - 510px) leaves room
               for the top bar, caption and buttons, so everything fits on one screen */}
           <div
             tabIndex={0}
@@ -392,7 +394,7 @@ export default function Works() {
               />
             ) : (
               /* Plain image stage: reduced motion, or WebGL unavailable */
-              <div className="works-perspective relative w-full h-[54vw] sm:h-[min(44vw,max(320px,100svh-480px))] overflow-hidden flex items-center justify-center">
+              <div className="works-perspective relative w-full h-[54vw] sm:h-[min(44vw,max(320px,100svh-510px))] overflow-hidden flex items-center justify-center">
                 {projects.map((proj, i) => {
                   const offset = getOffset(i);
                   const abs = Math.abs(offset);
@@ -555,16 +557,6 @@ export default function Works() {
           </div>
         </div>
       )}
-
-      {/* Bottom Corner Section Title ("Projects" matching video's bottom-left LANDING PAGES) */}
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 mt-10 md:mt-14 pt-6 border-t border-black/10 flex items-baseline justify-between gap-4">
-        <h2 className="font-hero text-[12vw] sm:text-5xl md:text-6xl leading-[0.86] text-[#111111] uppercase">
-          {worksSection.title}
-        </h2>
-        <span className="text-[11px] uppercase tracking-[0.26em] text-[#525252] tabular-nums">
-          {String(count).padStart(2, "0")} {worksSection.label}
-        </span>
-      </div>
     </section>
   );
 }
