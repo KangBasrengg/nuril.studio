@@ -168,7 +168,7 @@ export default function Hero() {
           data-hero-headline
           className="font-hero font-Anton text-[16.5vw] sm:text-[14vw] md:text-[13vw] lg:text-[12vw] leading-[0.84] tracking-[-0.02em] uppercase select-none"
         >
-          <span className="block text-[#111111]">{hero.titleLine1}</span>
+          <span className="block text-[#111111]">{hero.titleLine1}</span>{" "}
           <span className="block hero-fade-word mt-1">{hero.titleLine2}</span>
         </h1>
       </div>

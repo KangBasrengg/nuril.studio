@@ -20,23 +20,55 @@ export const metadata: Metadata = {
   title: siteConfig.title,
   description: siteConfig.description,
   metadataBase: new URL(siteConfig.url),
-  robots: {
-    index: true,
-    follow: true,
-  },
   other: {
     "theme-color": "#0A0A0A",
   },
 };
 
+const personId = `${siteConfig.url}/#person`;
+
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: siteConfig.ownerName,
-  url: siteConfig.url,
-  email: siteConfig.email,
-  jobTitle: "Full-Stack Software Engineer",
-  sameAs: [siteConfig.github, siteConfig.linkedin, siteConfig.instagram],
+  "@graph": [
+    {
+      // Google reads the site name in search results from this
+      "@type": "WebSite",
+      "@id": `${siteConfig.url}/#website`,
+      name: siteConfig.brand,
+      url: `${siteConfig.url}/`,
+      inLanguage: ["en", "id"],
+      publisher: { "@id": personId },
+    },
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: siteConfig.ownerName,
+      url: `${siteConfig.url}/`,
+      image: `${siteConfig.url}/hero-photo.png`,
+      email: siteConfig.email,
+      jobTitle: "Full-Stack Software Engineer",
+      worksFor: { "@type": "Organization", name: "Kolaris.co", url: "https://kolaris.co" },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Semarang",
+        addressCountry: "ID",
+      },
+      knowsAbout: [
+        "Web development",
+        "Mobile app development",
+        "Laravel",
+        "React",
+        "Next.js",
+        "React Native",
+      ],
+      sameAs: [
+        siteConfig.github,
+        siteConfig.linkedin,
+        siteConfig.instagram,
+        siteConfig.threads,
+      ],
+    },
+  ],
 };
 
 export default function RootLayout({

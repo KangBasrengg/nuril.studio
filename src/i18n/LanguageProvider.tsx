@@ -18,6 +18,7 @@ export interface Project {
   title: string;
   year: string;
   image: string;
+  imageAlt: string;
   link: string;
   repo: string;
   tags: string[];

@@ -5,6 +5,7 @@ export const siteConfig = {
   email: "muhammadnuril155@gmail.com",
   github: "https://github.com/KangBasrengg",
   instagram: "https://instagram.com/nerf.cinnn",
+  threads: "https://www.threads.net/@nerf.cinnn",
   linkedin:
     "https://www.linkedin.com/in/muhammad-nuril-huda-maulani-9b2102342/",
   title: "NURIL.STUDIO — Full-Stack Software Engineer",
@@ -81,31 +82,37 @@ const projectBase = [
 const projectCopy = {
   en: {
     1: {
+      imageAlt: "Kolaris HR Suite admin dashboard next to the mobile attendance app",
       category: "Mobile & Web App",
       desc: "HR attendance app for iOS and Android plus a connected project management platform. Payroll, payslips, leave policies, and AI features, shipped to the App Store and Google Play.",
       linkNote: "Client Work · Private",
     },
     2: {
+      imageAlt: "Dark analytics dashboard illustrating the AI Interview Platform project",
       category: "Product Engineering",
       desc: "Audited, hardened, and released a two-service AI interview platform. Fixed P0 and P1 defects across the stack, added RSpec and Vitest quality nets, and shipped v1.0.0 behind a CI release gate.",
       linkNote: "",
     },
     3: {
+      imageAlt: "Hoodtech agency website with a terminal-style homepage",
       category: "Agency Website",
       desc: "Terminal-themed website for my software agency, with animated typing, scroll-spy navigation, bilingual copy, and a working contact form.",
       linkNote: "",
     },
     4: {
+      imageAlt: "KonsultanAI homepage, an AI legal assistant for Indonesian law",
       category: "AI SaaS",
       desc: "AI legal assistant for Indonesian law, built from zero to live production. Midtrans subscription billing, AI token and quota logic, and Supabase auth.",
       linkNote: "",
     },
     5: {
+      imageAlt: "Luna homepage, a local-first video downloader and AI clipper",
       category: "Open Source Contributor",
       desc: "Contributor to a local-first video downloader and AI clipper with 400+ GitHub stars. Six merged pull requests: added Kick support, livestream chat signals, and a network proxy, cut local Whisper memory on a nearly 4-hour video from about 11 GB to under 1 GB, and fixed broken installs.",
       linkNote: "",
     },
     6: {
+      imageAlt: "Anti-Slop homepage with the headline Rules for AI coding agents",
       category: "Open Source Contributor",
       desc: "Contributor to a rulebook that keeps AI coding agents from producing generic UI, copy, and code, with 11,000+ GitHub stars. Three merged pull requests: fixed an MCP server crash, a false pass in the pixel diff, and skill updates that could break an install.",
       linkNote: "",
@@ -113,31 +120,37 @@ const projectCopy = {
   },
   id: {
     1: {
+      imageAlt: "Dashboard admin Kolaris HR Suite di samping aplikasi absensi mobile",
       category: "Aplikasi Mobile & Web",
       desc: "Aplikasi absensi HR untuk iOS dan Android beserta platform manajemen proyek yang terhubung. Payroll, slip gaji, aturan cuti, dan fitur AI, rilis di App Store dan Google Play.",
       linkNote: "Proyek Klien · Privat",
     },
     2: {
+      imageAlt: "Dashboard analitik gelap sebagai ilustrasi proyek AI Interview Platform",
       category: "Product Engineering",
       desc: "Mengaudit, memperkuat, dan merilis platform AI interview dua layanan. Memperbaiki defect P0 dan P1 di seluruh stack, menambah quality net RSpec dan Vitest, dan merilis v1.0.0 lewat CI release gate.",
       linkNote: "",
     },
     3: {
+      imageAlt: "Website agensi Hoodtech dengan halaman utama bergaya terminal",
       category: "Website Agensi",
       desc: "Website bertema terminal untuk agensi software saya, dengan animasi mengetik, navigasi scroll-spy, konten dua bahasa, dan form kontak yang berfungsi.",
       linkNote: "",
     },
     4: {
+      imageAlt: "Halaman utama KonsultanAI, asisten hukum AI untuk hukum Indonesia",
       category: "AI SaaS",
       desc: "Asisten hukum AI untuk hukum Indonesia, dibangun dari nol sampai live production. Langganan via Midtrans, logika token dan kuota AI, serta auth Supabase.",
       linkNote: "",
     },
     5: {
+      imageAlt: "Halaman utama Luna, video downloader dan AI clipper local-first",
       category: "Kontributor Open Source",
       desc: "Kontributor di video downloader dan AI clipper local-first dengan 400+ bintang GitHub. Enam pull request sudah di-merge: menambah dukungan Kick, sinyal chat livestream, dan proxy jaringan, memangkas memori Whisper lokal pada video hampir 4 jam dari sekitar 11 GB ke di bawah 1 GB, dan memperbaiki instalasi yang rusak.",
       linkNote: "",
     },
     6: {
+      imageAlt: "Halaman utama Anti-Slop dengan judul Rules for AI coding agents",
       category: "Kontributor Open Source",
       desc: "Kontributor di kumpulan aturan agar AI coding agent tidak menghasilkan UI, teks, dan kode generik, dengan 11.000+ bintang GitHub. Tiga pull request sudah di-merge: memperbaiki crash server MCP, pixel diff yang salah lolos, dan pembaruan skill yang bisa merusak instalasi.",
       linkNote: "",

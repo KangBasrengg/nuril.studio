@@ -6,6 +6,7 @@ interface CurvedProjectItem {
   id: number;
   title: string;
   image: string;
+  imageAlt: string;
 }
 
 interface CurvedStripCanvasProps {
@@ -290,8 +291,11 @@ export default function CurvedStripCanvas({
     canvas.addEventListener("webglcontextlost", onUnavailable);
 
     // Load project image textures cleanly with neutral 1x1 fallback until image completes
+    // The <img> elements inside the canvas are the source, so each file is fetched once
+    const sourceImages = canvas.querySelectorAll("img");
+    const loadListeners = new AbortController();
     const imageAspects = projects.map(() => CARD_HALF_W / CARD_HALF_H);
-    const textures: (WebGLTexture | null)[] = projects.map((proj, i) => {
+    const textures: (WebGLTexture | null)[] = projects.map((_, i) => {
       const tex = gl.createTexture();
       if (!tex) return null;
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -307,9 +311,8 @@ export default function CurvedStripCanvas({
         new Uint8Array([22, 22, 22, 255])
       );
 
-      const img = new window.Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
+      const img = sourceImages[i];
+      const upload = () => {
         imageAspects[i] = img.naturalWidth / img.naturalHeight;
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -318,7 +321,12 @@ export default function CurvedStripCanvas({
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       };
-      img.src = proj.image;
+      if (img.complete && img.naturalWidth > 0) {
+        upload();
+      } else {
+        img.addEventListener("load", upload, { signal: loadListeners.signal });
+        img.loading = "eager";
+      }
       return tex;
     });
 
@@ -449,6 +457,7 @@ export default function CurvedStripCanvas({
 
     return () => {
       io.disconnect();
+      loadListeners.abort();
       cancelAnimationFrame(rafId);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
@@ -486,6 +495,12 @@ export default function CurvedStripCanvas({
       }}
       className="w-full h-[54vw] sm:h-[min(44vw,max(320px,100svh-510px))] block"
       aria-hidden="true"
-    />
+    >
+      {/* Never displayed: search engines cannot read the WebGL textures, so they come from these images */}
+      {projects.map((proj) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={proj.id} src={proj.image} alt={proj.imageAlt} loading="lazy" />
+      ))}
+    </canvas>
   );
 }

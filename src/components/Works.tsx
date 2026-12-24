@@ -220,7 +220,19 @@ export default function Works() {
                 align === "center" ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl"
               }`}
             >
-              {proj.title}
+              {proj.link && proj.link !== "#" ? (
+                <a
+                  href={proj.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-hover
+                  className="hover:underline underline-offset-4 decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+                >
+                  {proj.title}
+                </a>
+              ) : (
+                proj.title
+              )}
             </h3>
             <p className="text-sm text-[#525252] leading-relaxed mb-4">
               {proj.desc}
@@ -417,7 +429,7 @@ export default function Works() {
                     >
                       <Image
                         src={proj.image}
-                        alt={proj.title}
+                        alt={proj.imageAlt}
                         fill
                         className="object-cover grayscale"
                         sizes="(min-width: 640px) 68vw, 84vw"
@@ -519,7 +531,7 @@ export default function Works() {
                 >
                   <Image
                     src={proj.image}
-                    alt={proj.title}
+                    alt={proj.imageAlt}
                     fill
                     loading="lazy"
                     className="object-cover grayscale group-hover:grayscale-0 transition-all duration-300"

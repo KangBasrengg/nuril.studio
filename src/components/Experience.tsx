@@ -182,7 +182,9 @@ export default function Experience() {
             className="flex items-center will-change-transform"
             style={{ width: `${totalSlides * 82}vw` }}
           >
-            {slides.map((slide, idx) => (
+            {slides.map((slide, idx) => {
+              const Heading = slide.kind === "intro" ? "h2" : "h3";
+              return (
               <div
                 key={idx}
                 className="w-[82vw] shrink-0 px-12 lg:px-20 flex flex-col justify-center"
@@ -197,9 +199,9 @@ export default function Experience() {
                     </span>
                   </div>
 
-                  <h2 className="font-hero text-[7vw] lg:text-[5.5vw] leading-[1.02] uppercase text-white mb-6">
+                  <Heading className="font-hero text-[7vw] lg:text-[5.5vw] leading-[1.02] uppercase text-white mb-6">
                     {slide.title}
-                  </h2>
+                  </Heading>
 
                   <p className="text-base lg:text-xl text-neutral-300 leading-relaxed max-w-2xl mb-8">
                     {slide.desc}
@@ -208,7 +210,8 @@ export default function Experience() {
                   <div className="h-[1px] w-full max-w-2xl bg-white/15" />
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
