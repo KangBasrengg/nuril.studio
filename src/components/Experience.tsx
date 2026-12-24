@@ -19,6 +19,7 @@ export default function Experience() {
   const slides = [
     {
       kind: "intro" as const,
+      tab: about.timelineTitle,
       eyebrow: about.sectionLabel,
       title: about.timelineTitle,
       desc: about.tagline,
@@ -26,6 +27,7 @@ export default function Experience() {
     },
     ...about.timeline.map((item, idx) => ({
       kind: "item" as const,
+      tab: item.tab,
       eyebrow: item.year,
       title: item.title,
       desc: item.desc,
@@ -233,7 +235,7 @@ export default function Experience() {
                       : "border-white/40 text-neutral-300 hover:border-white hover:text-white"
                   }`}
                 >
-                  {slide.kind === "intro" ? about.timelineTitle : slide.eyebrow}
+                  {slide.tab}
                 </button>
               );
             })}

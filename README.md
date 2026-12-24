@@ -36,6 +36,8 @@ src/
     Works.tsx           Works showcase with Panoramic (WebGL) & Orbit modes
     CurvedStripCanvas.tsx  WebGL curved cylindrical mesh renderer
     Services.tsx        Interactive accordion service bars
+    Process.tsx         Scroll-driven work process (tangled line that straightens)
+    PromiseStatement.tsx  Closing line with a cracking and a mending word
     Footer.tsx          Centered contact CTA & social links
   hooks/
     useLenis.ts         Lenis smooth scroll + ScrollTrigger sync
@@ -50,6 +52,7 @@ All portfolio copy, personal links, experience entries, services, and project me
 3. **About & Career Timeline (`about`):** Edit `role`, `tagline`, `description`, `/public/starry-night.jpg`, and entries in `timeline`.
 4. **Projects (`projects`):** Add, reorder, or edit project entries (`title`, `category`, `desc`, `image`, `link`, `tags`) and place matching images inside `/public/projects/`.
 5. **Services & Contact (`services`, `contactSection`):** Update service descriptions and footer callout copy.
+6. **Process & Closing Line (`process`, `promise`):** Edit work steps, payment terms, warranty, and the closing statement.
 
 ## Getting Started
 

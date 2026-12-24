@@ -22,7 +22,7 @@ export default function Navbar() {
       setScrolled(y > 24);
 
       const probeY = 42;
-      const sectionIds = ["hero", "about", "experience", "works", "services", "contact"];
+      const sectionIds = ["hero", "about", "experience", "works", "services", "process", "promise", "contact"];
       const darkIds = new Set(["about", "experience", "contact"]);
 
       let currentId = "hero";
@@ -36,9 +36,18 @@ export default function Navbar() {
         }
       }
 
-      setOnDarkSection(darkIds.has(currentId));
-      if (currentId === "experience") {
+      // The process section turns from dark to light at its last step
+      const surface = document.getElementById(currentId)?.dataset.surface;
+      setOnDarkSection(surface ? surface === "dark" : darkIds.has(currentId));
+
+      // The footer is shorter than the screen, so it never reaches the navbar
+      const contact = document.getElementById("contact");
+      if (contact && contact.getBoundingClientRect().top <= window.innerHeight * 0.5) {
+        setActiveHref("#contact");
+      } else if (currentId === "experience") {
         setActiveHref("#about");
+      } else if (currentId === "process" || currentId === "promise") {
+        setActiveHref("#services");
       } else {
         setActiveHref(`#${currentId}`);
       }
@@ -47,9 +56,11 @@ export default function Navbar() {
     checkSurfaceAndActive();
     window.addEventListener("scroll", checkSurfaceAndActive, { passive: true });
     window.addEventListener("resize", checkSurfaceAndActive, { passive: true });
+    window.addEventListener("surfacechange", checkSurfaceAndActive);
     return () => {
       window.removeEventListener("scroll", checkSurfaceAndActive);
       window.removeEventListener("resize", checkSurfaceAndActive);
+      window.removeEventListener("surfacechange", checkSurfaceAndActive);
     };
   }, []);
 

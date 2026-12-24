@@ -23,7 +23,10 @@ export default function CustomCursor() {
     };
 
     const onTick = () => {
+      // Percent offsets go through GSAP: it owns `transform` and drops the CSS centering
       gsap.set(cursor, {
+        xPercent: -50,
+        yPercent: -50,
         x: pos.x,
         y: pos.y,
       });
