@@ -543,7 +543,7 @@ export default function Works() {
           </div>
 
           {/* Right: Index Selector List (Matches video right sidebar index) */}
-          <div className="lg:col-span-3 order-3 flex flex-row lg:flex-col justify-start lg:items-end gap-2">
+          <div className="lg:col-span-3 order-3 flex flex-row lg:flex-col justify-start lg:items-end gap-2 lg:pr-12 min-[1600px]:pr-0">
             {projects.map((proj, idx) => {
               const selected = idx === activeIndex;
               return (

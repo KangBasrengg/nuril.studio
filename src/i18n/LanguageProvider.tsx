@@ -108,6 +108,8 @@ export function useContent() {
       projects: d.projects as Project[],
       services: d.services,
       servicesSection: d.servicesSection,
+      process: d.process,
+      promise: d.promise,
       contactSection: d.contactSection,
       chat: d.chat,
     };

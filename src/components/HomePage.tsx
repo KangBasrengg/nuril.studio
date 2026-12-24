@@ -10,6 +10,8 @@ import About from "@/components/About";
 import Experience from "@/components/Experience";
 import Works from "@/components/Works";
 import Services from "@/components/Services";
+import Process from "@/components/Process";
+import PromiseStatement from "@/components/PromiseStatement";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
 import { LanguageProvider, type Lang } from "@/i18n/LanguageProvider";
@@ -36,6 +38,8 @@ export default function HomePage({ lang }: { lang: Lang }) {
         <Experience />
         <Works />
         <Services />
+        <Process />
+        <PromiseStatement />
       </main>
       <Footer />
       <ChatWidget />
