@@ -102,7 +102,7 @@ const projectCopy = {
     },
     5: {
       category: "Open Source Contributor",
-      desc: "Contributor to a local-first video downloader and AI clipper with 400+ GitHub stars. Three merged pull requests: cut local Whisper memory on a nearly 4-hour video from about 11 GB to under 1 GB, added GPU detection, and fixed broken yt-dlp and faster-whisper installs.",
+      desc: "Contributor to a local-first video downloader and AI clipper with 400+ GitHub stars. Six merged pull requests: added Kick support, livestream chat signals, and a network proxy, cut local Whisper memory on a nearly 4-hour video from about 11 GB to under 1 GB, and fixed broken installs.",
       linkNote: "",
     },
     6: {
@@ -134,7 +134,7 @@ const projectCopy = {
     },
     5: {
       category: "Kontributor Open Source",
-      desc: "Kontributor di video downloader dan AI clipper local-first dengan 400+ bintang GitHub. Tiga pull request sudah di-merge: memangkas memori Whisper lokal pada video hampir 4 jam dari sekitar 11 GB ke di bawah 1 GB, menambah deteksi GPU, dan memperbaiki instalasi yt-dlp dan faster-whisper yang rusak.",
+      desc: "Kontributor di video downloader dan AI clipper local-first dengan 400+ bintang GitHub. Enam pull request sudah di-merge: menambah dukungan Kick, sinyal chat livestream, dan proxy jaringan, memangkas memori Whisper lokal pada video hampir 4 jam dari sekitar 11 GB ke di bawah 1 GB, dan memperbaiki instalasi yang rusak.",
       linkNote: "",
     },
     6: {
