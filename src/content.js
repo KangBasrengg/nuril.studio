@@ -368,14 +368,13 @@ export const dictionaries = {
         },
       ],
     },
-    // Closing line. The two words break / mend at the letter index in `crackAt`
+    // Closing line. The `hard` word breaks, then the `easy` word mends
     promise: {
       before: "Running a business is ",
       hard: "tough",
       between: " enough. I'm here to make it ",
       easy: "easier",
       after: ".",
-      crackAt: [2, 2],
     },
     chat: {
       open: "Ask about services",
@@ -634,14 +633,13 @@ export const dictionaries = {
         },
       ],
     },
-    // Closing line. The two words break / mend at the letter index in `crackAt`
+    // Closing line. The `hard` word breaks, then the `easy` word mends
     promise: {
       before: "Bisnis Anda sudah cukup ",
       hard: "rumit",
       between: ". Saya bantu bikin lebih ",
       easy: "mudah",
       after: ".",
-      crackAt: [2, 2],
     },
     chat: {
       open: "Tanya soal layanan",
