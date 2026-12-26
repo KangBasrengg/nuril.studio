@@ -11,7 +11,7 @@ export const siteConfig = {
   title: "NURIL.STUDIO — Full-Stack Software Engineer",
   description:
     "Portfolio of Muhammad Nuril Huda Maulani, a Full-Stack Software Engineer building web and mobile products end to end with Laravel, React, Next.js, React Native, and AI integration.",
-  url: "https://nuril-studio.vercel.app",
+  url: "https://www.nuril-studio.site",
 };
 
 export const languages = [
