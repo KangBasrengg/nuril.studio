@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useContent } from "@/i18n/LanguageProvider";
+import HeroPhoto from "./HeroPhoto";
 import HeroParticles from "./HeroParticles";
 import HeroOrbit from "./HeroOrbit";
 
@@ -196,16 +196,7 @@ export default function Hero() {
             maskImage: "linear-gradient(to bottom, black 78%, transparent 100%)",
           }}
         >
-          <Image
-            src="/hero-photo.png"
-            alt={siteConfig.ownerName}
-            width={981}
-            height={1100}
-            loading="eager"
-            fetchPriority="high"
-            className="w-full h-full object-contain object-bottom grayscale"
-            sizes="(max-width: 640px) 78vw, 490px"
-          />
+          <HeroPhoto alt={siteConfig.ownerName} />
         </div>
       </div>
 
